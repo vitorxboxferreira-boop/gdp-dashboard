@@ -4,7 +4,7 @@ const RV=[(x,z)=>[x,z],(x,z)=>[z,-x],(x,z)=>[-x,-z],(x,z)=>[-z,x]];           //
 function mkT(par,ox,oz,k){return{k:((par?par.k:0)+k)%4,f(x,z){const r=RC[k](x,z),a=r[0]+ox,b=r[1]+oz;return par?par.f(a,b):[a,b];}};}
 const lotT=(par,lx,lz,S,k)=>mkT(par,lx+[0,0,S,S][k],lz+[0,S,S,0][k],k);
 function makeCity(){
-  const V=mkStruct(0,0,'c'),G=CITY_H,RND=mulberry(20251116),walk=[];V.walk=walk;
+  const V=mkStruct(0,0,'c'),G=CITY_H,RND=mulberry(20251116),walk=[];V.walk=walk;V.seeds=[];V.inside=[];const IN=(T,x,z,y)=>{const w=T.f(x,z);V.inside.push([w[0],y,w[1]]);};
   const P=(T,x,y,z,id)=>{const w=T.f(x,z);V.put(w[0],y,w[1],id);};
   const FILL=(T,x0,y0,z0,x1,y1,z1,id)=>{for(let x=x0;x<=x1;x++)for(let z=z0;z<=z1;z++)for(let y=y0;y<=y1;y++)P(T,x,y,z,id);};
   const FU=(T,x,y,z,key,r)=>{const d=FDK[key],k=((r||0)+T.k)%4,vr=d.rotN===1?0:k%d.rotN,w=T.f(x,z);
@@ -23,6 +23,7 @@ function makeCity(){
     for(const [x,z] of [[3,13],[10,13],[11,13],[12,13],[2,9],[2,4],[14,4],[14,10],[5,2],[11,2]])P(T,x,G+1,z,10);
     FILL(T,2,G+3,2,14,G+3,13,W0);
     for(let k=0;k<=6;k++)FILL(T,1,G+4+k,1+k,15,G+4+k,14-k,RF);
+    IN(T,6,11,G);IN(T,11,12,G);IN(T,5,5,G);
     // sala
     FU(T,3,G,10,'rack',1);FU(T,3,G+1,10,'tv',1);FU(T,7,G,9,'sofa',3);FU(T,5,G,10,'mesacentro');
     for(const [x,z] of [[4,9],[4,10],[4,11],[5,9],[5,11],[6,9],[6,10],[6,11]])FU(T,x,G,z,'tapete');
@@ -47,6 +48,7 @@ function makeCity(){
     FILL(T,0,y0,8,9,y0+2,8,W0);FILL(T,6,y0,0,6,y0+2,7,W0);
     for(const [x,z] of [[2,8],[7,8],[10,12]]){P(T,x,y0,z,0);P(T,x,y0+1,z,0);}
     FILL(T,0,y0-1,0,9,y0-1,17,CBL.taco);FILL(T,7,y0-1,0,9,y0-1,7,CBL.piso);FILL(T,0,y0-1,9,1,y0-1,14,CBL.piso);
+    IN(T,8,12,y0);IN(T,4,11,y0);
     FU(T,0,y0,9,'geladeira',1);FU(T,0,y0,10,'balcao',1);FU(T,0,y0+1,10,'micro',1);FU(T,0,y0,11,'pia',1);FU(T,0,y0,12,'fogao',1);FU(T,0,y0+1,12,'panela');
     FU(T,0,y0,13,'balcao',1);FU(T,0,y0+1,13,'cafeteira',1);for(const z of [10,11,13])FU(T,0,y0+2,z,'aereo',1);
     FU(T,2,y0,11,'mesa');FU(T,2,y0+1,11,'fruteira');FU(T,2,y0,10,'cadeira',0);FU(T,2,y0,12,'cadeira',2);FU(T,3,y0,11,'cadeira',3);
@@ -86,6 +88,7 @@ function makeCity(){
     FILL(T,2,G+5,4,31,G+5,27,CBL.conc);for(let x=2;x<=31;x++)for(let z=4;z<=27;z++)if(x===2||x===31||z===4||z===27)P(T,x,G+6,z,CBL.conc);
     for(let x=15;x<=18;x++)for(let y=G;y<=G+2;y++)P(T,x,y,27,0);
     ['sm0','sm1','sm2','sm3'].forEach((s,i)=>{P(T,15+i,G+4,27,CBL[s]);P(T,15+i,G+4,26,CBL.pbra);});
+    for(const [x,z] of [[16,14],[16,19],[10,11],[24,15],[8,19],[26,11]])IN(T,x,z,G);
     for(let x=3;x<=30;x++)FU(T,x,G,5,'freezer');
     for(const z of [9,13,17])for(let x=4;x<=29;x++)if(x<14||x>19)FU(T,x,G,z,'prateleira',0);
     for(let x=14;x<=19;x++){FU(T,x,G,21,'mesa');FU(T,x,G+1,21,'fruteira');}
@@ -102,6 +105,7 @@ function makeCity(){
     for(let x=1;x<=15;x++)for(let z=2;z<=13;z++)if(x===1||x===15||z===2||z===13)for(let y=G;y<=G+2;y++)P(T,x,y,z,(z===13&&y===G+1&&x>2&&x<14&&x!==8)?10:WL);
     P(T,8,G,13,0);P(T,8,G+1,13,0);FILL(T,1,G+3,2,15,G+3,13,CBL.conc);for(let x=1;x<=15;x++){P(T,x,G+4,2,CBL.conc);P(T,x,G+4,13,CBL.conc);}
     sg.forEach((s,i)=>P(T,6+i,G+3,13,CBL[s]));for(let z=2;z<=13;z++){P(T,1,G+4,z,CBL.conc);P(T,15,G+4,z,CBL.conc);}
+    IN(T,6,10,G);IN(T,10,10,G);
     if(!kind){for(let x=3;x<=13;x++)if(x!==8)FU(T,x,G,9,'vitrine',0);
       FU(T,3,G,3,'fogao',0);FU(T,4,G,3,'fogao',0);for(const x of [5,6,7])FU(T,x,G,3,'balcao',0);FU(T,6,G+1,3,'cafeteira',0);FU(T,7,G+1,3,'pratos');
       FU(T,11,G,3,'prateleira',0);FU(T,12,G,3,'prateleira',0);FU(T,13,G,3,'geladeira',0);FU(T,9,G,6,'mesa');FU(T,10,G,6,'mesa');FU(T,9,G+1,6,'fruteira');
@@ -116,10 +120,10 @@ function makeCity(){
   function plaza(T){
     FILL(T,0,G-1,0,33,G-1,33,1);
     for(let x=0;x<=33;x++)for(let z=0;z<=33;z++){const ring=x<2||x>31||z<2||z>31,cross=(x>=15&&x<=18)||(z>=15&&z<=18),d=Math.hypot(x-16.5,z-16.5);
-      if(ring||cross||d<6.6){P(T,x,G-1,z,CBL.pedp);if(!ring&&!cross&&d>=6.6)continue;walk.push(T.f(x,z));}
+      if(ring||cross||d<6.6){P(T,x,G-1,z,CBL.pedp);if(d>=6.2)walk.push(T.f(x,z));}
       else if(RND()<.12)P(T,x,G,z,[22,23,21,21][RND()*4|0]);
       if(d<5.3){if(d>=4.2)P(T,x,G,z,34);else{P(T,x,G-1,z,WATER);P(T,x,G-2,z,34);}}}
-    FILL(T,16,G-1,16,17,G+1,17,34);for(const [x,z] of [[16,16],[16,17],[17,16],[17,17]])P(T,x,G+2,z,WATER);
+    FILL(T,16,G-1,16,17,G+1,17,34);for(const [x,z] of [[16,16],[16,17],[17,16],[17,17]]){P(T,x,G+2,z,WATER);const w=T.f(x,z);V.seeds.push([w[0],G+2,w[1]]);}
     for(const [x,z] of [[6,6],[10,10],[27,6],[23,10],[6,27],[10,23],[27,27],[23,23]])tree(T,x,z,5+((x+z)&1));
     for(const s of [[14,8,1],[19,8,3],[14,25,1],[19,25,3],[8,14,0],[8,19,2],[25,14,0],[25,19,2]])FU(T,s[0],G,s[1],'banco',s[2]);
     for(const [x,z] of [[14,10],[19,10],[14,23],[19,23]])FU(T,x,G,z,'lixeira');

@@ -1,9 +1,9 @@
-# Metros Quadrados (antigo Terra Cúbica) — v2.1
+# Metros Quadrados (antigo Terra Cúbica) — v2.2
 
 Jogo de blocos em WebGL num único arquivo (`index.html`), agora com uma **cidade pré-determinada e toda mobiliada** no centro do mundo.
 
 - **Jogar no navegador:** abra `index.html` (funciona offline; as fontes estão embutidas).
-- **Android:** instale `MetrosQuadrados-v2.1.apk`.
+- **Android:** instale `MetrosQuadrados-v2.2.apk`.
 
 ## O que tem na cidade
 4×4 quadras com ruas, calçadas, faixas de pedestre, postes e carros estacionados:
@@ -16,6 +16,6 @@ máquina de lavar, cama de casal, guarda-roupa, escrivaninha, notebook, carros, 
 e viram de frente para o jogador ao serem colocados.
 
 ## Como gerar de novo
-- `ferramentas/patch.py terra-cubica-original.html index.html` e depois `ferramentas/patch2.py index.html` (v2.1: texturas 32×32 com relevo, nitidez, moradores) aplicam todas as mudanças sobre o original.
+- `ferramentas/patch.py terra-cubica-original.html index.html` e depois `ferramentas/patch2.py index.html` (v2.1) e `ferramentas/patch3.py index.html` (v2.2: física de água/areia, objetos assentados, moradores dentro das casas) aplicam todas as mudanças sobre o original.
 - APK: `cd android && gradle assembleRelease` (copia o `index.html` para o APK automaticamente).
 - `ferramentas/icon.js` e `ferramentas/cover.js` geram ícone e capa (pasta `arte/`).
