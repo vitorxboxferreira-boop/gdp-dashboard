@@ -1,0 +1,68 @@
+(function(){ // texturas da cidade e dos móveis
+  const R=mulberry(31337),q=k=>Math.round(k*14)/14,sh=(c,k)=>[c[0]*k,c[1]*k,c[2]*k,255];
+  const gen=fn=>{const a=[];for(let y=0;y<16;y++)for(let x=0;x<16;x++)a.push(fn(x,y));return a;};
+  const put=(t,a)=>{const tx=(t%16)*16,ty=(t>>4)*16;for(let y=0;y<16;y++)for(let x=0;x<16;x++){const c=a[y*16+x],i=((ty+y)*256+tx+x)*4;AT[i]=c[0];AT[i+1]=c[1];AT[i+2]=c[2];AT[i+3]=c.length>3?c[3]:255;}};
+  const field=g=>{const v=[];for(let i=0;i<g*g;i++)v.push(R());return(x,y)=>{const fx=x/16*g,fy=y/16*g,x0=Math.floor(fx),y0=Math.floor(fy);let tx=fx-x0,ty=fy-y0;tx=tx*tx*(3-2*tx);ty=ty*ty*(3-2*ty);
+    const a=v[(y0%g)*g+x0%g],b=v[(y0%g)*g+(x0+1)%g],c=v[((y0+1)%g)*g+x0%g],d=v[((y0+1)%g)*g+(x0+1)%g];return a+(b-a)*tx+(c+(d-c)*tx-a-(b-a)*tx)*ty-.5;};};
+  const soft=(base,g,ca,fa)=>{const f=field(g);return gen((x,y)=>sh(base,q(1+f(x,y)*ca+(R()-.5)*fa)));};
+  const nz=(c,v)=>sh(c,q(1+(R()-.5)*v));
+  const grain=base=>{const f=field(4);return gen((x,y)=>sh(base,q(.95+(Math.sin(y*1.7+f(x,y)*5)*.5+.5)*.1+(R()-.5)*.05)));};
+  put(40,grain([104,66,40]));put(41,grain([200,160,108]));
+  const fab=c=>gen((x,y)=>sh(c,q(1+((x+y)&1?.035:-.035)+(R()-.5)*.06)));
+  put(42,fab([132,136,146]));put(43,fab([64,98,160]));put(71,fab([150,48,58]));put(102,fab([206,186,152]));
+  put(44,gen((x,y)=>sh([238,240,242],q(1+((x+y)%9===0?.04:0)+(y<3?.03:0)+(R()-.5)*.025))));
+  put(45,gen((x,y)=>sh([182,188,194],q(1+Math.sin(y*.8)*.04+(x+y<7?.07:0)+(R()-.5)*.05))));
+  put(46,soft([36,37,42],3,.18,.06));
+  put(47,gen((x,y)=>{if(y<9){if(Math.hypot(x-11.5,y-3.5)<2.3)return[255,236,150,255];return[70+y*14,140+y*8,235,255];}
+    const hl=10+Math.round(Math.sin(x*.55)*1.4);return y<hl?[60+x*3,170,220,255]:nz([58,150,70],.12);}));
+  {const f=field(3);put(48,gen((x,y)=>Math.abs(Math.sin(x*.45+y*.25+f(x,y)*7))<.1?[156,158,164,255]:sh([234,234,236],q(1+f(x,y)*.06+(R()-.5)*.03))));}
+  put(49,gen((x,y)=>(x%8===0||y%8===0)?[178,172,162,255]:sh([226,216,196],q(1+(((x>>3)+(y>>3))&1?.03:-.02)+(R()-.5)*.04))));
+  put(50,gen((x,y)=>{const bx=x>>2,yy=y+(bx&1?4:0),by=yy>>3;if((x&3)===3||(yy&7)===7)return[122,80,46,255];return sh([178,126,76],q(1+(((bx*7+by*13)%5)-2)*.04+Math.sin(y*1.3+bx)*.03+(R()-.5)*.04));}));
+  const wall=c=>soft(c,4,.05,.035);put(51,wall([236,233,226]));put(52,wall([228,208,172]));put(77,wall([168,198,224]));put(78,wall([178,210,164]));put(79,wall([232,166,144]));
+  const tel=c=>gen((x,y)=>{const r=y&3,o=(y>>2)&1?2:0,b=((x+o)&3)===0;return sh(c,q(r===3?.66:(b?.82:1-r*.04)+(R()-.5)*.06));});put(53,tel([186,74,48]));put(80,tel([98,102,112]));
+  const asf=soft([60,62,66],2,.1,.22);put(54,asf);
+  put(55,gen((x,y)=>(x===7||x===8)&&y>2&&y<13?[236,194,40,255]:asf[y*16+x]));
+  put(84,gen((x,y)=>(y===7||y===8)&&x>2&&x<13?[236,194,40,255]:asf[y*16+x]));
+  put(86,gen((x,y)=>((x>>2)&1)?asf[y*16+x]:nz([234,234,228],.05)));
+  put(100,gen((x,y)=>((y>>2)&1)?asf[y*16+x]:nz([234,234,228],.05)));
+  put(56,gen((x,y)=>(x===0||y===0)?[162,160,154,255]:sh([202,200,192],q(1+(R()-.5)*.07))));
+  put(57,soft([156,156,154],3,.12,.09));
+  put(58,gen((x,y)=>(x===0||y===0||x===15||y===15)?[70,76,86,255]:sh([80+y*4,130+y*4,180+y*3],q(1+((x+y)%11<2?.18:0)))));
+  put(59,gen((x,y)=>{const b=Math.min(x,y,15-x,15-y);if(b===0)return[120,30,30,255];if(b===1)return[214,170,70,255];const d=Math.abs(x-7.5)+Math.abs(y-7.5);return(d|0)%4===0?[214,170,70,255]:sh([168,40,44],q(1+(R()-.5)*.08));}));
+  put(60,gen((x,y)=>{for(const [cx,cy] of [[4,4],[12,4],[4,12],[12,12]]){const d=Math.hypot(x+.5-cx,y+.5-cy);if(d<3.2)return d<1.3?[40,40,44,255]:d<2.2?[96,96,102,255]:[22,22,24,255];}return sh([30,30,34],q(1+(R()-.5)*.06));}));
+  put(61,gen((x,y)=>{if(y<3)return(x%4===1&&y===1)?[30,30,30,255]:[196,200,206,255];if(y===4)return[120,124,130,255];
+    if(x>=2&&x<=13&&y>=6&&y<=13)return(x===2||x===13||y===6||y===13)?[60,60,66,255]:sh([30,30,36],(x-y>1&&x-y<4)?1.6:1);return sh([182,188,194],q(1+(R()-.5)*.04));}));
+  put(62,gen((x,y)=>sh(((x>>1)&3)===0?[176,196,226]:[222,232,246],q(1+(R()-.5)*.05))));
+  put(63,soft([244,244,240],3,.05,.03));
+  put(64,gen((x,y)=>sh([252,238,200],q(1+(x%3===0?-.06:0)+(R()-.5)*.03))));
+  put(65,gen((x,y)=>sh([178,94,58],q(1+(y===3?-.2:0)+(R()-.5)*.08))));
+  put(66,gen((x,y)=>{if(x===0||y===0||x===15||y===15)return[200,160,60,255];if(y<9){if(Math.hypot(x-8,y-7)<2.5)return[255,230,140,255];return[250-y*6,120+y*8,90+y*12,255];}
+    return y<13-Math.round(Math.abs(x-6)*.5)?[70,46,86,255]:sh([40,90,150],q(1+((x+y)%3?0:.15)));}));
+  put(67,gen((x,y)=>sh([196,214,226],q(1+((x+y)%12<2?.12:0)+y*.01))));
+  put(68,gen((x,y)=>{if(y<3)return(x>=11&&x<=13&&y===1)?[60,60,70,255]:[214,216,220,255];const d=Math.hypot(x+.5-8,y+.5-9.5);
+    if(d<4.5)return d<3.5?sh([60,90,130],x-y>0?1.15:1):[150,154,160,255];return sh([240,240,242],q(1+(R()-.5)*.03));}));
+  put(69,gen((x,y)=>{if(x>=1&&x<=10&&y>=2&&y<=13)return(x===1||x===10||y===2||y===13)?[70,70,76,255]:((x+y)%2?[30,30,36,255]:[44,44,52,255]);
+    if(x>=11&&x<=14)return(y>=3&&y<=11&&x%2===0&&y%2===1)?[160,220,160,255]:[90,92,98,255];return[60,62,68,255];}));
+  put(70,gen((x,y)=>{if(x===7||x===8)return[120,86,52,255];const lx=x<8?x:x-8;if(lx===1||lx===6||y===2||y===13)return[168,128,82,255];return sh([206,166,114],q(1+Math.sin(y*1.5+x)*.03+(R()-.5)*.04));}));
+  put(72,gen((x,y)=>{if(x===0||y===0||x===15||y===15)return[20,20,24,255];if(y===1)return[220,220,230,255];
+    if(x>=2&&x<=9&&y>=3&&y<=10)return(y%2===0&&x<8&&y>3)?[110,110,130,255]:[248,248,250,255];if(x>=11&&x<=13&&y>=3&&y<=13&&y%3!==2)return[250,200,60,255];return sh([40,110,190],q(1+y*.02));}));
+  put(73,gen((x,y)=>(x%2===1&&y%2===1&&y<12)?[40,40,46,255]:(y>=12&&x>=5&&x<=10?[90,90,96,255]:[150,152,158,255])));
+  put(74,gen((x,y)=>{for(const [cx,cy,r,c] of [[4,4,3,[230,120,30]],[11,5,3,[210,40,40]],[7,11,3,[240,210,60]],[12.5,12,2.5,[110,180,60]],[3,11.5,2.4,[150,40,120]]]){const d=Math.hypot(x+.5-cx,y+.5-cy);if(d<r)return sh(c,q(1.1-d/r*.3));}return[120,80,44,255];}));
+  {const cols=[[210,50,50],[50,120,210],[240,200,50],[60,170,80],[240,140,40],[150,80,180],[240,240,240]];
+   put(75,gen((x,y)=>{const row=y>>3,ly=y&7;if(ly===7)return[150,154,160,255];const c=cols[((x>>2)*3+row*5)%7];if((x&3)===3)return sh(c,.6);if(ly<2)return sh(c,.85);if(ly===4&&(x&3)<3)return[250,250,250,255];return sh(c,1);}));}
+  put(76,gen((x,y)=>(x===0||y===0||x===15||y===15)?[226,224,214,255]:[255,252,238,255]));
+  put(81,gen((x,y)=>{if(x%8===0||y%8===0)return[200,204,208,255];const d=Math.abs((x&7)-4)+Math.abs((y&7)-4);return d===2?[60,110,190,255]:d<2?[120,160,220,255]:sh([246,247,250],q(1+(R()-.5)*.02));}));
+  put(82,gen((x,y)=>sh([238,240,243],q(1-x*.006+(R()-.5)*.02))));
+  put(83,gen((x,y)=>{const cx=(x>>2)*4+2,cy=(y>>2)*4+2,d=Math.hypot(x-cx+.5,(y-cy+.5)*1.2);return d<1.9?sh([210,150,70],q(1.1-d*.12)):[236,220,190,255];}));
+  put(85,gen((x,y)=>((y+Math.sin(x/16*Math.PI*2)*3+16)%8<4)?sh([36,36,40],q(1+(R()-.5)*.1)):sh([236,234,226],q(1+(R()-.5)*.06))));
+  put(87,gen((x,y)=>sh([46,128,70],q(1+(x%3===0?-.15:0)+(R()-.5)*.05))));
+  put(101,soft([64,68,76],3,.15,.06));
+  const paint=c=>gen((x,y)=>sh(c,q(1+(y<4?.12:0)-(y>12?.1:0)+((x+y)%13===0?.15:0))));
+  put(103,paint([196,30,36]));put(104,paint([34,84,170]));put(105,paint([236,238,240]));put(106,paint([62,66,74]));
+  put(107,gen((x,y)=>sh([40,52,66],q(1+((x+y)%9<2?.35:0)))));
+  put(108,gen((x,y)=>Math.hypot(x-7.5,y-7.5)<3.5?[170,172,178,255]:sh([26,26,28],q(1+(R()-.5)*.1))));
+  const sign=(t0,txt,bg,fg)=>{try{const c=document.createElement('canvas');c.width=64;c.height=16;const g=c.getContext('2d');g.fillStyle=bg;g.fillRect(0,0,64,16);g.fillStyle='rgba(255,255,255,.2)';g.fillRect(0,0,64,2);g.fillStyle='rgba(0,0,0,.25)';g.fillRect(0,14,64,2);
+    g.fillStyle=fg;g.font='bold 12px Arial, Helvetica, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,32,8.5,60);const d=g.getImageData(0,0,64,16).data;
+    for(let k=0;k<4;k++){const a=[];for(let y=0;y<16;y++)for(let x=0;x<16;x++){const i=(y*64+k*16+x)*4;a.push([d[i],d[i+1],d[i+2],255]);}put(t0+k,a);}}catch(e){}};
+  sign(88,'MERCADO','#1f7a3a','#ffffff');sign(92,'PADARIA','#8a4b1c','#fff3d6');sign(96,'LANCHES','#b8262d','#ffe14d');
+})();
