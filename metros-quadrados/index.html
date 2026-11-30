@@ -99,9 +99,10 @@ body.menu #mine{display:none!important}
 <div class="panel on" id="menu"><div class="box">
   <div class="logo"><span class="lm">m²</span></div>
   <h1>METROS<br>QUADRADOS</h1>
-  <div class="sub">uma cidade inteira mobiliada para explorar · v2.5</div>
+  <div class="sub">uma cidade inteira mobiliada para explorar · v2.6</div>
   <button id="bPlay">▶ Jogar</button><br>
   <button id="bCity" class="alt">Ir para a cidade</button><br>
+  <button id="bAtac" class="alt">Ir ao atacado</button><br>
   <button id="bNew" class="alt">Novo mundo</button><br>
   <div class="opts"><button id="bMode" class="alt"></button><button id="bDrag" class="alt"></button><button id="bGfx" class="alt"></button></div>
   <div class="row">Distância de visão: <input type="range" id="rDist" min="3" max="10" step="1"> <span id="rVal"></span> chunks</div>
@@ -286,6 +287,28 @@ regF({k:'picape',n:'Picape',cat:6,rot:4,cells:CAR_CELLS,b:[
 regF({k:'ponto',n:'Ponto de ônibus',cat:5,rot:4,ns:1,cells:[[0,0,0],[1,0,0],[2,0,0],[0,1,0],[1,1,0],[2,1,0]],b:[
   [1,1,1,47,26,1.8,11],[1,0,1,3,30,3,101],[45,0,1,47,30,3,101],[0,30,0,48,31.5,14,101],[0,29.5,12,48,30,14,104],
   [4,6,3,44,7,8,41],[6,0,4,7,6,7,101],[41,0,4,42,6,7,101],[18,8,1.8,30,24,2.4,[101,101,101,66],2],[2,0,0,46,.3,13,57]]});
+
+/* ================= atacado (v2.6): blocos e móveis novos — registrados no fim para não mudar ids antigos ================= */
+for(const [k,n,t] of [['vaga','Faixa de vaga',[147,54,54]]])
+  {BL.push({n,t});CBL[k]=BL.length-1;}
+for(let r=0;r<2;r++)for(let c=0;c<8;c++){BL.push({n:'Letreiro Atacado '+(r*8+c+1),t:[57,130+r*8+c,57]});CBL['sa'+(r*8+c)]=BL.length-1;}
+{const rack=(prod)=>{const B=[];
+   for(const x of [0,14.8])for(const z of [0,14.8])B.push([x,0,z,x+1.2,47.5,z+1.2,129]);
+   for(const y of [0,15,31])for(const z of [0,15])B.push([0,y,z,16,y+1.4,z+1,128]);
+   for(const y of [1.4,16.4,32.4]){B.push([1,y-.4,1,15,y,15,41]);prod(B,y);}
+   return B;};
+ const box=(B,y)=>{B.push([1.5,y,1.5,8,y+6,8,125],[8.2,y,1.5,14.5,y+7,8,126],[1.5,y,8.2,8,y+7,14.5,126],[8.2,y,8.2,14.5,y+5,14.5,125],[2.5,y+6,2.5,7.5,y+11,7.5,126],[3,y+7,9,13,y+11,14,125]);};
+ const fard=(B,y)=>{B.push([1.5,y,1.5,14.5,y+6,7.8,146],[1.5,y,8.2,14.5,y+6,14.5,146],[2.5,y+6,2.5,13.5,y+11,13.5,146]);};
+ const R3=[[0,0,0],[0,1,0],[0,2,0]];
+ regF({k:'portapallet',n:'Porta-pallet com caixas',cat:5,rot:2,cells:R3,b:rack(box)});
+ regF({k:'portapalletf',n:'Porta-pallet com fardos',cat:5,rot:2,cells:R3,b:rack(fard)});
+ const pal=[[0,0,0,16,.6,16,41],[0,.6,0,2,1.6,16,41],[7,.6,0,9,1.6,16,41],[14,.6,0,16,1.6,16,41],[0,1.6,0,16,2.2,16,41]];
+ regF({k:'pallet',n:'Pallet de caixas',cat:5,b:[...pal,[1,2.2,1,8,9,8,125],[8.2,2.2,1,15,9,8,126],[1,2.2,8.2,8,9,15,126],[8.2,2.2,8.2,15,9,15,125],[2,9,2,14,14,14,125]]});
+ regF({k:'palletf',n:'Pallet de fardos',cat:5,b:[...pal,[1,2.2,1,15,8.5,7.8,146],[1,2.2,8.2,15,8.5,15,146],[1,8.5,1,15,14.8,15,146]]});
+ regF({k:'carrinho',n:'Carrinho de compras',cat:5,rot:4,ns:1,b:[[3,6,2,13,13,13.5,148],[3.2,6.2,2.2,12.8,12.8,13.3,148],[3,13,.5,13,14.2,1.8,103],[3.4,6,1,4.4,13.6,2,45],[11.6,6,1,12.6,13.6,2,45],
+   [3.5,1.5,2.5,12.5,2.3,13,45],[3.5,2,2.5,4.5,6,3.5,45],[11.5,2,2.5,12.5,6,3.5,45],[3.5,2,12,4.5,6,13,45],[11.5,2,12,12.5,6,13,45],
+   [3.3,0,2.3,4.7,1.6,3.7,46],[11.3,0,2.3,12.7,1.6,3.7,46],[3.3,0,11.8,4.7,1.6,13.2,46],[11.3,0,11.8,12.7,1.6,13.2,46]]});}
+regF({k:'lumgalpao',n:'Luminária de galpão',cat:5,ns:1,hang:1,em:16,b:[[7.5,10,7.5,8.5,16,8.5,46],[3,8,3,13,10,13,45],[3.5,7.4,3.5,12.5,8,12.5,76,1]]});
 
 const NB=BL.length;
 const OPAQUE=new Uint8Array(NB), SOLID=new Uint8Array(NB), AOB=new Uint8Array(NB), PLANT=new Uint8Array(NB), EMIT=new Uint8Array(NB), MODEL=new Uint8Array(NB);
@@ -497,11 +520,11 @@ function hash2(x,z){let h=Math.imul(x,374761393)^Math.imul(z,668265263)^Math.imu
 function heightAt(x,z){
   const c=fbm(x/320,z/320,3), m=fbm(x/90+100,z/90+100,4), r=Math.max(0,fbm(x/420+500,z/420+500,2)-.08);
   let h=SEA+4+c*26+m*9+Math.pow(r,1.4)*150;
-  const cd=Math.max(Math.abs(x+.5),Math.abs(z+.5))-CITY_R;if(cd<CITY_B){const t=cd<=0?0:cd/CITY_B,s=t*t*(3-2*t);h=CITY_H+(h-CITY_H)*s;}
+  const cd=Math.min(Math.max(Math.abs(x+.5),Math.abs(z+.5))-CITY_R,Math.max(87.5-x,x-156.5,-36.5-z,z-36.5));if(cd<CITY_B){const t=cd<=0?0:cd/CITY_B,s=t*t*(3-2*t);h=CITY_H+(h-CITY_H)*s;}
   return clamp(Math.round(h),3,H-10);
 }
 const CITY_R=86,CITY_H=SEA+6,CITY_B=44,CROAD=7,CBLK=34,CX0=-85,CTOT=4*CBLK+5*CROAD;
-const inCity=(x,z,m)=>Math.abs(x+.5)<=CITY_R+m&&Math.abs(z+.5)<=CITY_R+m;
+const inCity=(x,z,m)=>Math.abs(x+.5)<=CITY_R+m&&Math.abs(z+.5)<=CITY_R+m||x>=86-m&&x<=156+m&&z>=-36-m&&z<=36+m;
 // 0 planície, 1 deserto, 2 neve
 function biomeAt(x,z){const t=n2(x/380+1000,z/380+1000)+n2(x/60+40,z/60+40)*.08;return t>.2?1:t<-.24?2:0;}
 function isCave(x,y,z){if(inCity(x,z,26))return false;const a=n3(x/26,y/17,z/26);if(a>.11||a<-.11)return false;const b=n3(x/26+71.3,y/17+33.7,z/26+12.9);return a*a+b*b<.011;}
@@ -736,6 +759,37 @@ function makeCity(){
     else if(t==='p')building(lotT(T0,0,0,34,j<2?0:2));
     else if(t==='m')market(lotT(T0,0,0,34,0));
     else plaza(lotT(T0,0,0,34,0));}
+  /* ---------- ATACADO: fim da avenida principal, a leste (x 86..156, z -36..36) ---------- */
+  {const AX0=88,AX1=156,AZ0=-36,AZ1=36,BX0=118,BX1=154,BZ0=-24,BZ1=24,P2=(x,y,z,id)=>V.put(x,y,z,id),IN2=(x,z)=>V.inside.push([x,G,z]);
+   for(let x=86;x<=AX1;x++)for(let z=AZ0;z<=AZ1;z++){if(x<AX0&&(z<-3||z>3))continue;let id=CBL.asfa;
+     if(x<96&&z>=-3&&z<=3)id=(z===-3||z===3)?CBL.calc:z===0?CBL.fxlo:CBL.asfa;
+     else if(x>=BX0-2||x===AX0||z===AZ0||z===AZ1)id=CBL.calc;
+     P2(x,G-1,z,id);}
+   for(let x=86;x<96;x+=3){walk.push([x,-3]);walk.push([x,3]);}
+   // estacionamento: 4 fileiras de vagas
+   for(const rx of [90,97,104,110])for(let s=-34;s<=34;s+=3){if(Math.abs(s)<=5)continue;
+     for(let x=rx;x<rx+4;x++)if(s+1<=AZ1-1)P2(x,G-1,s+1,CBL.vaga);
+     if(RND()<.62)CAR(rx,s,CARS[RND()*CARS.length|0],1);}
+   for(const z of [-30,-18,18,30])FU(ID,BX0-2,G,z,'poste',3);for(const z of [-24,-12,12,24])FU(ID,102,G,z,'poste',3);
+   for(let z=BZ0;z<=BZ1;z+=4)walk.push([BX0-2,z]);for(let x=AX0;x<BX0-2;x+=4){walk.push([x,AZ0]);walk.push([x,AZ1]);}
+   // galpão
+   for(let x=BX0;x<=BX1;x++)for(let z=BZ0;z<=BZ1;z++){const edge=x===BX0||x===BX1||z===BZ0||z===BZ1;
+     if(!edge){P2(x,G-1,z,CBL.piso);continue;}
+     for(let y=G;y<=G+7;y++)P2(x,y,z,y<=G+1?CBL.conc:y===G+6?29:y===G+7?31:CBL.pbra);}
+   for(let x=BX0;x<=BX1;x++)for(let z=BZ0;z<=BZ1;z++)P2(x,G+8,z,CBL.telc);
+   for(let z=-8;z<=8;z++)for(let y=G;y<=G+3;y++)P2(BX0,y,z,Math.abs(z)<=2?0:10);
+   for(let r=0;r<2;r++)for(let k=0;k<8;k++){P2(BX0,G+6-r,-4+k,CBL['sa'+(r*8+k)]);P2(BX0+1,G+6-r,-4+k,CBL.pbra);}
+   for(let x=BX0-4;x<BX0;x++)for(let z=-7;z<=7;z++)P2(x,G+4,z,CBL.conc);for(const z of [-7,7])for(let y=G;y<=G+3;y++)P2(BX0-4,y,z,CBL.conc);
+   // interior
+   for(const xs of [124,130,136,142])for(const dx of [0,1])for(let z=-20;z<=16;z++){if(z>=-2&&z<=0)continue;FU(ID,xs+dx,G,z,(xs+z*7)%3?'portapallet':'portapalletf',1);}
+   for(let z=-20;z<=20;z+=3)if(Math.abs(z)>4)FU(ID,121,G,z,'caixa',3);
+   for(const z of [3,4,5,-3,-4,-5])for(const x of [119,120])FU(ID,x,G,z,'carrinho',3);
+   for(let z=-22;z<=22;z++)FU(ID,BX1-1,G,z,'freezer');
+   for(let z=-18;z<=18;z+=2)if(Math.abs(z)>2)FU(ID,148,G,z,RND()<.5?'pallet':'palletf');
+   for(let x=125;x<=141;x++){FU(ID,x,G,20,'mesa');FU(ID,x,G+1,20,'fruteira');}
+   for(let x=121;x<=151;x+=5)for(let z=-21;z<=21;z+=5)FU(ID,x,G+7,z,'lumgalpao');
+   FU(ID,BX0+1,G,-9,'vaso');FU(ID,BX0+1,G,9,'vaso');FU(ID,BX0-3,G,-9,'lixeira');FU(ID,BX0-3,G,9,'lixeira');FU(ID,BX0-3,G,-10,'banco',3);FU(ID,BX0-3,G,10,'banco',3);
+   for(const x of [127,133,139,145])for(const z of [-12,-4,6,14])IN2(x,z);for(const z of [-14,-8,8,14])IN2(123,z);IN2(133,18);IN2(145,-1);}
   return V;}
 function getStruct(gx,gz){const k=gx+','+gz;let v=villCache.get(k);if(v!==undefined)return v;v=null;const home=!gx&&!gz;
   if(home){v=makeCity();villCache.set(k,v);return v;}
@@ -832,13 +886,30 @@ const A={pos:gl.getAttribLocation(pMain,'aPos'),light:gl.getAttribLocation(pMain
   put(123,gen((x,y)=>{const T=['1110010010100101','0100101001010001','0100111000100101','0100101001010101','0100101010010101'];if(y>=5&&y<=9&&T[y-5][x]==='1')return[20,20,20,255];return[255,236,150,255];}));
   put(124,gen((x,y)=>(x===0||y===0||x===15||y===15)?[20,30,80,255]:(x%5===2?[150,190,255,255]:[40,90,240,255])));
 })();
+(function(){ // texturas do atacado (v2.6)
+  const R=mulberry(5050),q=k=>Math.round(k*14)/14,sh=(c,k)=>[c[0]*k,c[1]*k,c[2]*k,255];
+  const gen=fn=>{const a=[];for(let y=0;y<16;y++)for(let x=0;x<16;x++)a.push(fn(x,y));return a;};
+  const put=(t,a)=>{const tx=(t%16)*16,ty=(t>>4)*16;for(let y=0;y<16;y++)for(let x=0;x<16;x++){const c=a[y*16+x],i=((ty+y)*256+tx+x)*4;AT[i]=c[0];AT[i+1]=c[1];AT[i+2]=c[2];AT[i+3]=c.length>3?c[3]:255;}};
+  const card=(x,y)=>(x===0||y===0||x===15||y===15)?sh([150,112,70],1):(x===7||x===8)?sh([214,186,140],1):sh([192,150,100],q(1+(R()-.5)*.08));
+  put(125,gen(card));
+  put(126,gen((x,y)=>(x>=2&&x<=6&&y>=9&&y<=13)?((y===11&&x<6)||(y===10&&x<5)?[30,30,30,255]:[246,246,240,255]):card(x,y)));
+  put(128,gen((x,y)=>sh([236,118,28],q(1+(y%4===0?-.12:0)+(R()-.5)*.05))));
+  put(129,gen((x,y)=>(x%4===1&&y%3===1)?[20,30,60,255]:sh([40,82,176],q(1+(R()-.5)*.06))));
+  {const C=[[40,150,60],[30,90,200],[200,40,40],[240,200,40],[240,240,240]];put(146,gen((x,y)=>{const c=C[((x>>2)+(y>>3)*2)%5];if(y%8===0)return[230,230,230,255];if((x&3)===3)return sh(c,.55);return sh(c,(y%8)<2?1.25:((x&3)===1?1.15:.9));}));}
+  {const asf=[];for(let i=0;i<256;i++){const j=((54>>4)*16+(i>>4))*256*4+((54%16)*16+(i&15))*4;asf.push([AT[j],AT[j+1],AT[j+2],255]);}
+   put(147,gen((x,y)=>(y===7||y===8)?[236,236,230,255]:asf[y*16+x]));}
+  put(148,gen((x,y)=>(x%4===0||y%4===0)?[206,210,216,255]:[0,0,0,0]));
+  try{const c=document.createElement('canvas');c.width=128;c.height=32;const g=c.getContext('2d');g.fillStyle='#c4161c';g.fillRect(0,0,128,32);g.fillStyle='#ffd400';g.fillRect(0,0,128,3);g.fillRect(0,29,128,3);
+    g.fillStyle='#ffd400';g.font='bold 25px Arial, Helvetica, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('ATACADO',64,17,122);const d=g.getImageData(0,0,128,32).data;
+    for(let r=0;r<2;r++)for(let k=0;k<8;k++){const a=[];for(let y=0;y<16;y++)for(let x=0;x<16;x++){const i=((r*16+y)*128+k*16+x)*4;a.push([d[i],d[i+1],d[i+2],255]);}put(130+r*8+k,a);}}catch(e){}
+})();
 /* atlas em alta: cada tile 16x16 vira 32x32 com relevo (luz rasante) e grão fino */
 const AT2=new Uint8ClampedArray(512*512*4);
 (function(){const R=mulberry(2468),EMB=new Float32Array(256).fill(.85);
   for(const t of [3,9,10,12,14,15,16,17,18,31,39,49,50,53,56,57,80,81,85])EMB[t]=1.25;     // pedra, tijolo, pisos, telhas: relevo forte
   for(const t of [0,1,2,4,6,7,13,40,41,42,43,71,102,54,55,84,86,100])EMB[t]=1.0;
   for(const t of [5,11,19,20,26,30,44,45,46,47,58,63,64,66,67,72,74,76,82,103,104,105,106,107])EMB[t]=.35;   // lisos, telas, vidro, luz
-  for(let t=88;t<100;t++)EMB[t]=.2;
+  for(let t=88;t<100;t++)EMB[t]=.2;for(let t=130;t<146;t++)EMB[t]=.2;EMB[148]=.3;EMB[146]=.5;
   for(const t of [103,104,105,106,109,110,111,112,114,115,117,118,122,123,124])EMB[t]=.25;
   for(const t of [51,52,77,78,79])EMB[t]=.6;
   const L=new Float32Array(256);
@@ -1049,10 +1120,10 @@ function spawn(){
 }
 function newWorld(seed){structOn=true;mobs.length=0;tnts.length=0;inv.clear();hotS=[SWORD,BOW,PISTOL,BAZ,0,0,0,0,0];if(mode==='s')hotbar=hotS;mobKills=0;dragons.length=0;shots.length=0;kills=0;hp=20;spawnT=8;drawHP();for(const c of chunks.values())freeChunk(c);chunks.clear();edits.clear();initNoise(seed);dayT=.08;P.fly=false;P.yaw=0;P.pitch=-.15;spawn();saveDirty=true;save();drawHotbar();}
 function save(){if(!saveDirty)return;saveDirty=false;try{const e={};for(const [k,m] of edits){const a=[];for(const [i,id] of m)a.push(i,id);e[k]=a;}
-  localStorage.setItem(SAVE_KEY,JSON.stringify({seed:SEED,p:[P.x,P.y,P.z,P.yaw,P.pitch,P.fly?1:0],t:dayT,hot:hotC,hs:hotS,m:mode,inv:[...inv],g:GFX,mk:mobKills,v:8,st:structOn?1:0,sel,rd:RD,k:kills,dr:dragonsOn?1:0,e}));}catch(err){}}
+  localStorage.setItem(SAVE_KEY,JSON.stringify({seed:SEED,p:[P.x,P.y,P.z,P.yaw,P.pitch,P.fly?1:0],t:dayT,hot:hotC,hs:hotS,m:mode,inv:[...inv],g:GFX,mk:mobKills,v:9,st:structOn?1:0,sel,rd:RD,k:kills,dr:dragonsOn?1:0,e}));}catch(err){}}
 function load(){try{const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(!s||typeof s.seed!=='number')return false;
   initNoise(s.seed);for(const k in s.e){const m=new Map(),a=s.e[k];for(let i=0;i<a.length;i+=2)m.set(a[i],a[i+1]);edits.set(+k,m);}
-  [P.x,P.y,P.z,P.yaw,P.pitch]=s.p;P.fly=!!s.p[5];dayT=s.t||.08;if(Array.isArray(s.hot)&&s.hot.length===9)hotC=s.hot.map(v=>validId(v)?v:1);if(Array.isArray(s.hs)&&s.hs.length===9)hotS=s.hs.map(v=>validId(v)?v:0);mode=s.m==='s'?'s':'c';hotbar=mode==='s'?hotS:hotC;inv.clear();if(Array.isArray(s.inv))for(const [k,n] of s.inv)if(validId(k)&&n>0)inv.set(k,n);if(typeof s.g==='number')GFX=clamp(s.g|0,0,2);mobKills=s.mk|0;isNewVer=s.v!==8;if(s.v<5){GFX=2;if(RD<6)RD=6;}structOn=s.st===1;if(mode==='s')P.fly=false;kills=s.k|0;dragonsOn=s.dr!==0;sel=s.sel|0;if(s.rd)RD=clamp(s.rd|0,3,10);
+  [P.x,P.y,P.z,P.yaw,P.pitch]=s.p;P.fly=!!s.p[5];dayT=s.t||.08;if(Array.isArray(s.hot)&&s.hot.length===9)hotC=s.hot.map(v=>validId(v)?v:1);if(Array.isArray(s.hs)&&s.hs.length===9)hotS=s.hs.map(v=>validId(v)?v:0);mode=s.m==='s'?'s':'c';hotbar=mode==='s'?hotS:hotC;inv.clear();if(Array.isArray(s.inv))for(const [k,n] of s.inv)if(validId(k)&&n>0)inv.set(k,n);if(typeof s.g==='number')GFX=clamp(s.g|0,0,2);mobKills=s.mk|0;isNewVer=s.v!==9;if(s.v<5){GFX=2;if(RD<6)RD=6;}structOn=s.st===1;if(mode==='s')P.fly=false;kills=s.k|0;dragonsOn=s.dr!==0;sel=s.sel|0;if(s.rd)RD=clamp(s.rd|0,3,10);
   ensureChunk(Math.floor(P.x)>>4,Math.floor(P.z)>>4);if(!isFinite(P.y)||collide())spawn();return true;}catch(err){return false;}}
 
 /* ================= física de blocos: água corrente, areia, objetos sem apoio ================= */
@@ -1475,11 +1546,12 @@ function tryLock(){if(isTouch||dragMode)return;try{const p=canvas.requestPointer
 function lockFail(){if(everLocked){if(state==='play'&&!invOpen&&!locked)pause();}else if(!dragMode){dragMode=true;document.body.classList.add('drag');hint('Arraste o mouse para olhar · clique: quebrar · botão direito: colocar',6000);}}
 document.addEventListener('pointerlockerror',lockFail);
 document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===canvas;if(locked)everLocked=true;else{held[0]=held[2]=0;if(state==='play'&&!invOpen&&!dragMode&&!isTouch)pause();}});
-let played=false;function play(){playT=performance.now();if(isNewVer){isNewVer=false;setTimeout(()=>hint('Metros Quadrados 2.5: os móveis agora assentam direitinho em cima de mesas, cadeiras, pias, tapetes e prateleiras — nada de objeto flutuando.',9000),600);}played=true;document.body.classList.remove('menu');initAudio();if(AC&&AC.state==='suspended')AC.resume();state='play';$('menu').classList.remove('on');for(const k in keys)keys[k]=false;tryLock();}
+let played=false;function play(){playT=performance.now();if(isNewVer){isNewVer=false;setTimeout(()=>hint('Metros Quadrados 2.6: abriu um ATACADO no fim da avenida principal (siga a rua para o leste) — ou use o botão Ir ao atacado no menu.',9000),600);}played=true;document.body.classList.remove('menu');initAudio();if(AC&&AC.state==='suspended')AC.resume();state='play';$('menu').classList.remove('on');for(const k in keys)keys[k]=false;tryLock();}
 function pause(){if(state!=='play')return;state='menu';document.body.classList.add('menu');if(invOpen)toggleInv(false,true);$('menu').classList.add('on');$('bNew').textContent='Novo mundo';newArm=false;saveDirty=true;save();if(document.pointerLockElement)document.exitPointerLock();}
 function toggleInv(on,noLock){invOpen=on;$('inv').classList.toggle('on',on);if(on){buildInv();if(document.pointerLockElement)document.exitPointerLock();for(const k in keys)keys[k]=false;}else if(!noLock&&state==='play')tryLock();}
 $('bPlay').addEventListener('click',play);
 $('bCity').addEventListener('click',()=>{structOn=true;P.fly=false;spawn();play();});
+$('bAtac').addEventListener('click',()=>{structOn=true;P.fly=false;spawn();P.x=100.5;P.z=.5;P.y=CITY_H+.01;P.yaw=-Math.PI/2;fallY=P.y;ensureChunk(6,0);play();});
 let newArm=false;$('bNew').addEventListener('click',()=>{if(!newArm){newArm=true;$('bNew').textContent='Apagar este mundo e criar outro?';return;}newArm=false;$('bNew').textContent='Novo mundo';newWorld((Math.random()*2147483647)|0);play();});
 const dragLbl=()=>$('bDrag').textContent='Monstros: '+(dragonsOn?'ligados':'desligados');
 $('bMode').addEventListener('click',()=>setMode(mode==='s'?'c':'s'));$('bGfx').addEventListener('click',()=>setGfx((GFX+1)%3));
