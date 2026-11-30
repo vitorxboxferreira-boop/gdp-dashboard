@@ -99,7 +99,7 @@ body.menu #mine{display:none!important}
 <div class="panel on" id="menu"><div class="box">
   <div class="logo"><span class="lm">m²</span></div>
   <h1>METROS<br>QUADRADOS</h1>
-  <div class="sub">uma cidade inteira mobiliada para explorar · v2.4</div>
+  <div class="sub">uma cidade inteira mobiliada para explorar · v2.5</div>
   <button id="bPlay">▶ Jogar</button><br>
   <button id="bCity" class="alt">Ir para a cidade</button><br>
   <button id="bNew" class="alt">Novo mundo</button><br>
@@ -935,6 +935,17 @@ function postPass(W,Hh){
   gl.uniform1i(U.q.cT,2);gl.uniform1i(U.q.cB,3);gl.uniform1f(U.q.cK,1.15);gl.drawArrays(gl.TRIANGLES,0,3);gl.disableVertexAttribArray(A.qc);
   gl.bindTexture(gl.TEXTURE_2D,null);gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,null);gl.activeTexture(gl.TEXTURE0);gl.enable(gl.DEPTH_TEST);}
 
+/* ================= assentamento dos móveis =================
+   Um móvel colocado em cima de outro móvel mais baixo (tapete, rack, mesa, assento da cadeira, bancada...) desce até a
+   superfície que está de fato embaixo dele. Partes altas do móvel de baixo que não ficam sob o objeto (encosto, torneira,
+   cabeceira, espelho do fogão) são ignoradas. Móveis de várias partes descem juntos, pelo apoio mais alto. */
+function supTop(bid,fx0,fz0,fx1,fz1){let t=-1;for(const q of BL[bid].m){const b=q.b;if(b[4]>16.5||b[3]<=fx0||b[0]>=fx1||b[5]<=fz0||b[2]>=fz1)continue;if(b[4]>t)t=b[4];}return t;}
+function furnDy(x,y,z,id,get){const fp=BL[id].fp;if(!fp)return 0;const d=FD[fp.d],c=d.cells[fp.p],vr=fp.r,o=RV[vr](c[0],c[2]),ox=x-o[0],oy=y-c[1],oz=z-o[1];let dy=-99;
+  d.cells.forEach((cc,pi)=>{if(cc[1])return;const oo=RV[vr](cc[0],cc[2]),px=ox+oo[0],pz=oz+oo[1],bid=oy>0?get(px,oy-1,pz):0;let v=0;
+    if(MODEL[bid]&&BL[bid].fp.d!==fp.d){let a=16,b=16,e=0,f=0;for(const q of BL[d.ids[pi][vr]].m){a=Math.min(a,q.b[0]);b=Math.min(b,q.b[2]);e=Math.max(e,q.b[3]);f=Math.max(f,q.b[5]);}
+      a=Math.max(a,0);b=Math.max(b,0);e=Math.min(e,16);f=Math.min(f,16);const qx=(e-a)*.25,qz=(f-b)*.25,t=supTop(bid,a+qx,b+qz,e-qx,f-qz);if(t>=0&&t<15.95)v=t-16;}
+    if(v>dy)dy=v;});return dy===-99?0:dy;}
+
 /* ================= malha dos chunks ================= */
 const FACES=[
  {n:[1,0,0],c:[[1,0,1],[1,0,0],[1,1,0],[1,1,1]],sh:.8,ti:1},
@@ -964,7 +975,7 @@ function meshChunk(c){
   const get=(x,y,z)=>{if(y<0)return BEDROCK;if(y>=H)return 0;const n=nb[((z>>4)+1)*3+(x>>4)+1];return n?n.data[(y<<8)|((z&15)<<4)|(x&15)]:0;};
   const hmAt=(x,z)=>{const n=nb[((z>>4)+1)*3+(x>>4)+1];return n?n.hm[((z&15)<<4)|(x&15)]:0;};
   let pa=0,pw=0,pf=0;const ao=[0,0,0,0];
-  const model=(x,y,z,id)=>{const fp=BL[id].fp;let dy=0;{const bid=y>0?get(x,y-1,z):0;if(MODEL[bid]&&BL[bid].fp.d!==fp.d&&FD[fp.d].cells[fp.p][1]===0){const t=BL[bid].bb[4]*16;if(t>0&&t<15.95)dy=t-16;}}
+  const model=(x,y,z,id)=>{const fp=BL[id].fp;let dy=furnDy(x,y,z,id,get);
     for(const q of BL[id].m){const b=q.b;
       for(let fi=0;fi<6;fi++){const f=FACES[fi],n=f.n,ax=n[0]?0:n[1]?1:2,pos=n[ax]>0?b[ax+3]:b[ax];
         if(!(dy&&ax===1)&&((n[ax]>0&&pos===16)||(n[ax]<0&&pos===0))){const nid=get(x+n[0],y+n[1],z+n[2]);if(OPAQUE[nid])continue;const nf=BL[nid]&&BL[nid].fp;if(nf&&nf.d===fp.d&&MODEL[nid])continue;}
@@ -1038,10 +1049,10 @@ function spawn(){
 }
 function newWorld(seed){structOn=true;mobs.length=0;tnts.length=0;inv.clear();hotS=[SWORD,BOW,PISTOL,BAZ,0,0,0,0,0];if(mode==='s')hotbar=hotS;mobKills=0;dragons.length=0;shots.length=0;kills=0;hp=20;spawnT=8;drawHP();for(const c of chunks.values())freeChunk(c);chunks.clear();edits.clear();initNoise(seed);dayT=.08;P.fly=false;P.yaw=0;P.pitch=-.15;spawn();saveDirty=true;save();drawHotbar();}
 function save(){if(!saveDirty)return;saveDirty=false;try{const e={};for(const [k,m] of edits){const a=[];for(const [i,id] of m)a.push(i,id);e[k]=a;}
-  localStorage.setItem(SAVE_KEY,JSON.stringify({seed:SEED,p:[P.x,P.y,P.z,P.yaw,P.pitch,P.fly?1:0],t:dayT,hot:hotC,hs:hotS,m:mode,inv:[...inv],g:GFX,mk:mobKills,v:7,st:structOn?1:0,sel,rd:RD,k:kills,dr:dragonsOn?1:0,e}));}catch(err){}}
+  localStorage.setItem(SAVE_KEY,JSON.stringify({seed:SEED,p:[P.x,P.y,P.z,P.yaw,P.pitch,P.fly?1:0],t:dayT,hot:hotC,hs:hotS,m:mode,inv:[...inv],g:GFX,mk:mobKills,v:8,st:structOn?1:0,sel,rd:RD,k:kills,dr:dragonsOn?1:0,e}));}catch(err){}}
 function load(){try{const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(!s||typeof s.seed!=='number')return false;
   initNoise(s.seed);for(const k in s.e){const m=new Map(),a=s.e[k];for(let i=0;i<a.length;i+=2)m.set(a[i],a[i+1]);edits.set(+k,m);}
-  [P.x,P.y,P.z,P.yaw,P.pitch]=s.p;P.fly=!!s.p[5];dayT=s.t||.08;if(Array.isArray(s.hot)&&s.hot.length===9)hotC=s.hot.map(v=>validId(v)?v:1);if(Array.isArray(s.hs)&&s.hs.length===9)hotS=s.hs.map(v=>validId(v)?v:0);mode=s.m==='s'?'s':'c';hotbar=mode==='s'?hotS:hotC;inv.clear();if(Array.isArray(s.inv))for(const [k,n] of s.inv)if(validId(k)&&n>0)inv.set(k,n);if(typeof s.g==='number')GFX=clamp(s.g|0,0,2);mobKills=s.mk|0;isNewVer=s.v!==7;if(s.v<5){GFX=2;if(RD<6)RD=6;}structOn=s.st===1;if(mode==='s')P.fly=false;kills=s.k|0;dragonsOn=s.dr!==0;sel=s.sel|0;if(s.rd)RD=clamp(s.rd|0,3,10);
+  [P.x,P.y,P.z,P.yaw,P.pitch]=s.p;P.fly=!!s.p[5];dayT=s.t||.08;if(Array.isArray(s.hot)&&s.hot.length===9)hotC=s.hot.map(v=>validId(v)?v:1);if(Array.isArray(s.hs)&&s.hs.length===9)hotS=s.hs.map(v=>validId(v)?v:0);mode=s.m==='s'?'s':'c';hotbar=mode==='s'?hotS:hotC;inv.clear();if(Array.isArray(s.inv))for(const [k,n] of s.inv)if(validId(k)&&n>0)inv.set(k,n);if(typeof s.g==='number')GFX=clamp(s.g|0,0,2);mobKills=s.mk|0;isNewVer=s.v!==8;if(s.v<5){GFX=2;if(RD<6)RD=6;}structOn=s.st===1;if(mode==='s')P.fly=false;kills=s.k|0;dragonsOn=s.dr!==0;sel=s.sel|0;if(s.rd)RD=clamp(s.rd|0,3,10);
   ensureChunk(Math.floor(P.x)>>4,Math.floor(P.z)>>4);if(!isFinite(P.y)||collide())spawn();return true;}catch(err){return false;}}
 
 /* ================= física de blocos: água corrente, areia, objetos sem apoio ================= */
@@ -1464,7 +1475,7 @@ function tryLock(){if(isTouch||dragMode)return;try{const p=canvas.requestPointer
 function lockFail(){if(everLocked){if(state==='play'&&!invOpen&&!locked)pause();}else if(!dragMode){dragMode=true;document.body.classList.add('drag');hint('Arraste o mouse para olhar · clique: quebrar · botão direito: colocar',6000);}}
 document.addEventListener('pointerlockerror',lockFail);
 document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===canvas;if(locked)everLocked=true;else{held[0]=held[2]=0;if(state==='play'&&!invOpen&&!dragMode&&!isTouch)pause();}});
-let played=false;function play(){playT=performance.now();if(isNewVer){isNewVer=false;setTimeout(()=>hint('Metros Quadrados 2.4: moradores com muito mais detalhes — roupas, óculos, barba, mochila, idosos de bengala e crianças com balão. Chegue perto para conversar!',9000),600);}played=true;document.body.classList.remove('menu');initAudio();if(AC&&AC.state==='suspended')AC.resume();state='play';$('menu').classList.remove('on');for(const k in keys)keys[k]=false;tryLock();}
+let played=false;function play(){playT=performance.now();if(isNewVer){isNewVer=false;setTimeout(()=>hint('Metros Quadrados 2.5: os móveis agora assentam direitinho em cima de mesas, cadeiras, pias, tapetes e prateleiras — nada de objeto flutuando.',9000),600);}played=true;document.body.classList.remove('menu');initAudio();if(AC&&AC.state==='suspended')AC.resume();state='play';$('menu').classList.remove('on');for(const k in keys)keys[k]=false;tryLock();}
 function pause(){if(state!=='play')return;state='menu';document.body.classList.add('menu');if(invOpen)toggleInv(false,true);$('menu').classList.add('on');$('bNew').textContent='Novo mundo';newArm=false;saveDirty=true;save();if(document.pointerLockElement)document.exitPointerLock();}
 function toggleInv(on,noLock){invOpen=on;$('inv').classList.toggle('on',on);if(on){buildInv();if(document.pointerLockElement)document.exitPointerLock();for(const k in keys)keys[k]=false;}else if(!noLock&&state==='play')tryLock();}
 $('bPlay').addEventListener('click',play);
@@ -1590,7 +1601,7 @@ function render(){
   // contorno do bloco apontado
   target=(state==='play'&&!invOpen&&hotbar[sel]<ITEM0)?raycast():null;
   if(target){gl.useProgram(pLine);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ZERO,gl.ONE_MINUS_SRC_ALPHA);mainAttr(false);gl.bindBuffer(gl.ARRAY_BUFFER,lineBuf);gl.enableVertexAttribArray(A.line);gl.vertexAttribPointer(A.line,3,gl.FLOAT,false,0,0);
-    gl.uniformMatrix4fv(U.l.uMVP,false,mvp);const bb=BL[target.id].bb||[0,0,0,1,1,1];gl.uniform3f(U.l.uOff,target.x-ex+bb[0],target.y-ey+bb[1],target.z-ez+bb[2]);gl.uniform3f(U.l.uSc,bb[3]-bb[0],bb[4]-bb[1],bb[5]-bb[2]);gl.drawArrays(gl.LINES,0,24);gl.disableVertexAttribArray(A.line);
+    gl.uniformMatrix4fv(U.l.uMVP,false,mvp);const bb=BL[target.id].bb||[0,0,0,1,1,1],tdy=MODEL[target.id]?furnDy(target.x,target.y,target.z,target.id,getBlock)/16:0;gl.uniform3f(U.l.uOff,target.x-ex+bb[0],target.y-ey+bb[1]+tdy,target.z-ez+bb[2]);gl.uniform3f(U.l.uSc,bb[3]-bb[0],bb[4]-bb[1],bb[5]-bb[2]);gl.drawArrays(gl.LINES,0,24);gl.disableVertexAttribArray(A.line);
     gl.disable(gl.BLEND);gl.useProgram(pMain);mainAttr(true);}
   // partículas
   if(parts.length){mainAttr(false);const n=Math.min(parts.length,1600),st=parts.length-n;for(let i=0;i<n;i++){const q=parts[st+i],o=i*7,e=q.e;partArr[o]=q.x-ex;partArr[o+1]=q.y-ey;partArr[o+2]=q.z-ez;partArr[o+3]=q.r*(e?1:dayCol[0]);partArr[o+4]=q.gc*(e?1:dayCol[1]);partArr[o+5]=q.b*(e?1:dayCol[2]);partArr[o+6]=e?-q.s:q.s;}

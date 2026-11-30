@@ -1,9 +1,9 @@
-# Metros Quadrados (antigo Terra Cúbica) — v2.4
+# Metros Quadrados (antigo Terra Cúbica) — v2.5
 
 Jogo de blocos em WebGL num único arquivo (`index.html`), agora com uma **cidade pré-determinada e toda mobiliada** no centro do mundo.
 
 - **Jogar no navegador:** abra `index.html` (funciona offline; as fontes estão embutidas).
-- **Android:** instale `MetrosQuadrados-v2.4.apk`.
+- **Android:** instale `MetrosQuadrados-v2.5.apk`.
 
 ## O que tem na cidade
 4×4 quadras com ruas, calçadas, faixas de pedestre, postes e carros estacionados:
@@ -16,6 +16,6 @@ máquina de lavar, cama de casal, guarda-roupa, escrivaninha, notebook, carros, 
 e viram de frente para o jogador ao serem colocados.
 
 ## Como gerar de novo
-- `ferramentas/patch.py terra-cubica-original.html index.html` e depois `ferramentas/patch2.py index.html` (v2.1) , `ferramentas/patch3.py index.html` (v2.2: física) , `ferramentas/patch4.py index.html` (v2.3: carros) e `ferramentas/patch5.py index.html` (v2.4: moradores detalhados) aplicam todas as mudanças sobre o original.
+- `ferramentas/patch.py terra-cubica-original.html index.html` e depois `ferramentas/patch2.py index.html` (v2.1) , `ferramentas/patch3.py index.html` (v2.2: física) , `ferramentas/patch4.py index.html` (v2.3: carros) , `ferramentas/patch5.py index.html` (v2.4: moradores) e `ferramentas/patch6.py index.html` (v2.5: móveis assentados) aplicam todas as mudanças sobre o original.
 - APK: `cd android && gradle assembleRelease` (copia o `index.html` para o APK automaticamente).
 - `ferramentas/icon.js` e `ferramentas/cover.js` geram ícone e capa (pasta `arte/`).
