@@ -9,7 +9,7 @@ for it in $ORDER; do t=${it%%:*}; n=${it#*:}; out=clips/$n.mp4
     if [ $t = k ]; then
       ffmpeg -y -loglevel error -framerate 30 -i k_$n/%04d.jpg -c:v libx264 -preset slow -crf 17 -pix_fmt yuv420p -r 30 $out
     else
-      ffmpeg -y -loglevel error -framerate 15 -i f_$n/%04d.jpg -vf "tpad=stop_mode=clone:stop=4,minterpolate=fps=30:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1,trim=end_frame=$(( $(ls f_$n | wc -l) * 2 )),setpts=PTS-STARTPTS,crop=1280:536:0:92,eq=contrast=1.07:saturation=1.14:gamma=0.98,vignette=PI/5,pad=1280:720:0:92:black,fade=in:0:4,fade=out:st=$(python3 -c "print(len(__import__('os').listdir('f_$n'))/15-0.14)"):d=0.14" -c:v libx264 -preset slow -crf 17 -pix_fmt yuv420p -r 30 $out
+      ffmpeg -y -loglevel error -framerate 15 -i f_$n/%04d.jpg -vf "tpad=stop_mode=clone:stop=1,fps=30,trim=end_frame=$(( $(ls f_$n | wc -l) * 2 )),setpts=PTS-STARTPTS,eq=contrast=1.05:saturation=1.12:gamma=0.98,vignette=PI/6,fade=in:0:4,fade=out:st=$(python3 -c "print(len(__import__('os').listdir('f_$n'))/15-0.14)"):d=0.14" -c:v libx264 -preset slow -crf 17 -pix_fmt yuv420p -r 30 $out
     fi
   fi
   echo "file '$out'" >> lista.txt
