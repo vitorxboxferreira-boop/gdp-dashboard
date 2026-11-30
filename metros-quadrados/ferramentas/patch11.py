@@ -23,7 +23,7 @@ const NB=BL.length;""")
 R("/* atlas em alta:",r"""(function(){ // v3.0: cobre, pedra-sabão e letreiro da megaloja
   const R=mulberry(3030),put=(t,a)=>{const tx=(t%16)*16,ty=(t>>4)*16;for(let y=0;y<16;y++)for(let x=0;x<16;x++){const c=a[y*16+x],i=((ty+y)*256+tx+x)*4;AT[i]=c[0];AT[i+1]=c[1];AT[i+2]=c[2];AT[i+3]=255;}};
   {const a=[];for(let i=0;i<256;i++){const k=.88+R()*.2,s=R()<.08?.8:1;a.push([92*k*s,166*k,142*k]);}put(206,a);}
-  {const a=[];for(let i=0;i<256;i++){const k=.92+R()*.1,v=((i*7)%23)<2?.9:1;a.push([226*k*v,222*k*v,206*k*v]);}put(207,a);}
+  {const a=[];for(let i=0;i<256;i++){const k=.95+R()*.08,v=((i*7)%23)<2?.93:1;a.push([246*k*v,243*k*v,230*k*v]);}put(207,a);}
   try{const c=document.createElement('canvas');c.width=64;c.height=16;const g=c.getContext('2d');g.fillStyle='#ffffff';g.fillRect(0,0,64,16);g.fillStyle='#0d3f9a';g.fillRect(0,0,64,2);g.fillRect(0,14,64,2);
     g.fillStyle='#0d3f9a';g.font='bold 11px Arial, Helvetica, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('MEGALOJA',32,8.5,62);
     const d=g.getImageData(0,0,64,16).data;for(let k=0;k<4;k++){const a=[];for(let y=0;y<16;y++)for(let x=0;x<16;x++){const i=(y*64+k*16+x)*4;a.push([d[i],d[i+1],d[i+2]]);}put(208+k,a);}}catch(e){}
@@ -41,12 +41,13 @@ R("  }\n  return V;}",r"""  }
   {const P2=(x,y,z,id)=>V.put(x,y,z,id);
    // estátua em voxels a partir de formas simples (elipsoides, cápsulas e caixas) em unidades; s = blocos por unidade
    const RAST=(prims,ox,oy,oz,s)=>{const lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];
-     for(const q of prims)for(let a=0;a<3;a++){let l,h;if(q.e){l=q.e[a]-q.r[a];h=q.e[a]+q.r[a];}else if(q.c){l=Math.min(q.c[a],q.d[a])-q.r;h=Math.max(q.c[a],q.d[a])+q.r;}else{l=q.lo[a];h=q.hi[a];}lo[a]=Math.min(lo[a],l);hi[a]=Math.max(hi[a],h);}
+     for(const q of prims)for(let a=0;a<3;a++){let l,h;if(q.f){const m=Math.max(a===0?q.r0[0]:q.r0[1],a===0?q.r1[0]:q.r1[1]);if(a===1){l=q.y0;h=q.y1;}else{const c=a===0?q.f[0]:q.f[1];l=c-m;h=c+m;}}else if(q.e){l=q.e[a]-q.r[a];h=q.e[a]+q.r[a];}else if(q.c){l=Math.min(q.c[a],q.d[a])-q.r;h=Math.max(q.c[a],q.d[a])+q.r;}else{l=q.lo[a];h=q.hi[a];}lo[a]=Math.min(lo[a],l);hi[a]=Math.max(hi[a],h);}
      const O=[ox,oy,oz];
      for(let bx=Math.floor(ox+lo[0]*s);bx<=Math.ceil(ox+hi[0]*s);bx++)for(let by=Math.floor(oy+lo[1]*s);by<=Math.ceil(oy+hi[1]*s);by++)for(let bz=Math.floor(oz+lo[2]*s);bz<=Math.ceil(oz+hi[2]*s);bz++){
        const p=[(bx+.5-ox)/s,(by+.5-oy)/s,(bz+.5-oz)/s];let m=0;
        for(const q of prims){let hit=false;
-         if(q.e)hit=((p[0]-q.e[0])/q.r[0])**2+((p[1]-q.e[1])/q.r[1])**2+((p[2]-q.e[2])/q.r[2])**2<=1;
+         if(q.f){if(p[1]>=q.y0&&p[1]<=q.y1){const t=(p[1]-q.y0)/(q.y1-q.y0),rx=q.r0[0]+(q.r1[0]-q.r0[0])*t,rz=q.r0[1]+(q.r1[1]-q.r0[1])*t;hit=((p[0]-q.f[0])/rx)**2+((p[2]-q.f[1])/rz)**2<=1;}}
+         else if(q.e)hit=((p[0]-q.e[0])/q.r[0])**2+((p[1]-q.e[1])/q.r[1])**2+((p[2]-q.e[2])/q.r[2])**2<=1;
          else if(q.c){const v=[q.d[0]-q.c[0],q.d[1]-q.c[1],q.d[2]-q.c[2]],w=[p[0]-q.c[0],p[1]-q.c[1],p[2]-q.c[2]],L2=v[0]*v[0]+v[1]*v[1]+v[2]*v[2]||1,t=Math.max(0,Math.min(1,(w[0]*v[0]+w[1]*v[1]+w[2]*v[2])/L2));
            hit=Math.hypot(w[0]-v[0]*t,w[1]-v[1]*t,w[2]-v[2]*t)<=q.r;}
          else hit=p[0]>=q.lo[0]&&p[0]<=q.hi[0]&&p[1]>=q.lo[1]&&p[1]<=q.hi[1]&&p[2]>=q.lo[2]&&p[2]<=q.hi[2];
