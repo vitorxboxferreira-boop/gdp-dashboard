@@ -95,15 +95,17 @@ body.menu #mine{display:none!important}
 <button class="tbtn sm" id="tPause" style="right:10px;top:10px">II</button>
 <button class="tbtn sm" id="tInv" style="right:60px;top:10px">☰</button>
 <button class="tbtn sm" id="tFly" style="right:110px;top:10px">✈</button>
+<button class="tbtn sm" id="tCam" style="right:160px;top:10px">◎</button>
 
 <div class="panel on" id="menu"><div class="box">
   <div class="logo"><span class="lm">m²</span></div>
   <h1>METROS<br>QUADRADOS</h1>
-  <div class="sub">uma cidade inteira mobiliada para explorar · v2.8</div>
+  <div class="sub">uma cidade inteira mobiliada para explorar · v2.9</div>
   <button id="bPlay">▶ Jogar</button><br>
   <button id="bCity" class="alt">Ir para a cidade</button><br>
   <button id="bAtac" class="alt">Ir ao Atacadão</button><br>
   <button id="bEst1" class="alt">Beira-Rio</button><button id="bEst2" class="alt">Arena do Grêmio</button><br>
+  <button id="bDae" class="alt">DAE (água e esgoto)</button><br>
   <button id="bNew" class="alt">Novo mundo</button><br>
   <div class="opts"><button id="bMode" class="alt"></button><button id="bDrag" class="alt"></button><button id="bGfx" class="alt"></button></div>
   <div class="row">Distância de visão: <input type="range" id="rDist" min="3" max="10" step="1"> <span id="rVal"></span> chunks</div>
@@ -324,6 +326,9 @@ regF({k:'refletor',n:'Refletor de estádio',cat:5,ns:1,hang:1,em:28,b:[[2,10,2,1
 BL.push({n:'Chapa laranja',t:[160,160,160]});CBL.laranja=BL.length-1;
 for(let r=0;r<3;r++)for(let c=0;c<12;c++){BL.push({n:'Letreiro Grêmio '+(r*12+c+1),t:[30,161+r*12+c,30]});CBL['sg'+(r*12+c)]=BL.length-1;}
 
+/* v2.9 */
+BL.push({n:'Esgoto',t:[197,197,197],liq:1,tr:1});CBL.esgoto=BL.length-1;
+for(let r=0;r<2;r++)for(let c=0;c<4;c++){BL.push({n:'Letreiro DAE '+(r*4+c+1),t:[51,198+r*4+c,51]});CBL['dae'+(r*4+c)]=BL.length-1;}
 const NB=BL.length;
 const OPAQUE=new Uint8Array(NB), SOLID=new Uint8Array(NB), AOB=new Uint8Array(NB), PLANT=new Uint8Array(NB), EMIT=new Uint8Array(NB), MODEL=new Uint8Array(NB);
 for(let i=1;i<NB;i++){OPAQUE[i]=BL[i].tr?0:1;PLANT[i]=BL[i].pl?1:0;EMIT[i]=BL[i].em||0;SOLID[i]=(BL[i].liq||BL[i].pl||BL[i].ns)?0:1;AOB[i]=(OPAQUE[i]||i===7)?1:0;MODEL[i]=BL[i].m?1:0;}
@@ -538,7 +543,7 @@ function heightAt(x,z){
   return clamp(Math.round(h),3,H-10);
 }
 const CITY_R=86,CITY_H=SEA+6,CITY_B=44,CROAD=7,CBLK=34,CX0=-85,CTOT=4*CBLK+5*CROAD;
-const FLATR=[[86,156,-36,36],[-162,82,86,218],[-82,82,-178,-86]];
+const FLATR=[[86,156,-36,36],[-162,82,86,218],[-82,82,-178,-86],[-160,-86,-36,36]];
 function flatD(x,z){let d=Math.max(Math.abs(x+.5),Math.abs(z+.5))-CITY_R;for(const r of FLATR)d=Math.min(d,Math.max(r[0]-.5-x,x-r[1]-.5,r[2]-.5-z,z-r[3]-.5));return d;}
 const inCity=(x,z,m)=>flatD(x,z)<=m;
 // 0 planície, 1 deserto, 2 neve
@@ -805,7 +810,50 @@ function makeCity(){
    for(let x=125;x<=141;x++){FU(ID,x,G,20,'mesa');FU(ID,x,G+1,20,'fruteira');}
    for(let x=121;x<=151;x+=5)for(let z=-21;z<=21;z+=5)FU(ID,x,G+7,z,'lumgalpao');
    FU(ID,BX0+1,G,-9,'vaso');FU(ID,BX0+1,G,9,'vaso');FU(ID,BX0-3,G,-9,'lixeira');FU(ID,BX0-3,G,9,'lixeira');FU(ID,BX0-3,G,-10,'banco',3);FU(ID,BX0-3,G,10,'banco',3);
-   for(const x of [127,133,139,145])for(const z of [-12,-4,6,14])IN2(x,z);for(const z of [-14,-8,8,14])IN2(123,z);IN2(133,18);IN2(145,-1);}
+   for(const x of [127,133,139,145])for(const z of [-12,-4,6,14])IN2(x,z);for(const z of [-14,-8,8,14])IN2(123,z);IN2(133,18);IN2(145,-1);
+   // marquise laranja na frente, com estacionamento coberto
+   for(let x=99;x<=117;x++)for(let z=-26;z<=26;z++)P2(x,G+6,z,CBL.laranja);
+   for(let z=-27;z<=27;z++)for(let y=G+5;y<=G+7;y++)P2(98,y,z,CBL.laranja);
+   for(let z=-7;z<=6;z++)for(let y=G+5;y<=G+7;y++)P2(98,y,z,CBL.pbra);
+   for(let r=0;r<2;r++)for(let k=0;k<8;k++)P2(98,G+7-r,-4+k,CBL['sa'+(r*8+k)]);
+   for(const x of [101,108,115])for(let z=-24;z<=24;z+=8)for(let y=G;y<=G+5;y++)P2(x,y,z,CBL.asfa);
+   for(const x of [103,112])for(let z=-22;z<=22;z+=6)FU(ID,x,G+5,z,'lumgalpao');}
+  /* ---------- DAE — Departamento de Água e Esgotos (oeste da cidade) ---------- */
+  {const P2=(x,y,z,id)=>V.put(x,y,z,id);
+   for(let x=-150;x<=-86;x++)for(let z=-32;z<=32;z++){let id=1;
+     if(z>=-3&&z<=3&&x>=-142)id=(z===-3||z===3)?CBL.calc:z===0?CBL.fxlo:CBL.asfa;
+     if(x>-92&&(z<-3||z>3))continue;
+     P2(x,G-1,z,id);if(x<=-92&&(x===-150||z===-32||z===32)&&!(z>=-3&&z<=3))P2(x,G,z,7);}
+   for(let x=-142;x<=-86;x+=4){walk.push([x,-3]);walk.push([x,3]);}
+   for(let x=-136;x<=-96;x+=12){FU(ID,x,G,-3,'poste',0);FU(ID,x+6,G,3,'poste',2);}
+   // prédio administrativo (2 andares)
+   const BX0=-112,BX1=-96,BZ0=6,BZ1=16;
+   for(let x=BX0;x<=BX1;x++)for(let z=BZ0;z<=BZ1;z++){const edge=x===BX0||x===BX1||z===BZ0||z===BZ1;P2(x,G-1,z,CBL.piso);P2(x,G+3,z,CBL.conc);P2(x,G+7,z,CBL.conc);
+     if(!edge){P2(x,G+3,z,CBL.piso);continue;}
+     for(let y=G;y<=G+6;y++){if(y===G+3)continue;const win=(y===G+1||y===G+5)&&((x+z)%3!==0)&&!(x===BX0||x===BX1)&&!(z===BZ0||z===BZ1)?0:((y===G+1||y===G+5)&&(x+z)%3!==0);P2(x,y,z,win?10:(y===G+2||y===G+6)?30:CBL.pbra);}}
+   for(let x=-106;x<=-103;x++)for(let y=G;y<=G+1;y++)P2(x,y,BZ0,0);
+   for(let r=0;r<2;r++)for(let k=0;k<4;k++)P2(-102-k,G+9-r,BZ0,CBL['dae'+(r*4+k)]);for(let k=0;k<4;k++)P2(-102-k,G+8,BZ0+1,CBL.pbra);
+   for(const [x,z] of [[-110,9],[-110,13],[-98,9],[-98,13]]){FU(ID,x,G,z,'escrivaninha',x<-104?1:3);FU(ID,x,G+1,z,'notebook',x<-104?1:3);FU(ID,x+(x<-104?1:-1),G,z,'cadeira',x<-104?3:1);}
+   for(let x=-107;x<=-102;x++)FU(ID,x,G,11,'balcao',0);FU(ID,-104,G+1,11,'notebook',0);FU(ID,-111,G,7,'vaso');FU(ID,-97,G,7,'vaso');FU(ID,-104,G,15,'lixeira');
+   for(const x of [-108,-100])for(const z of [9,13]){FU(ID,x,G+2,z,'lumteto');FU(ID,x,G+6,z,'lumteto');}
+   for(const [x,z] of [[-110,10],[-100,15]])FU(ID,x,G+4,z,'escrivaninha',x<-104?1:3);
+   V.inside.push([-104,G,8],[-108,G,12],[-100,G,12]);
+   // caixa d'água elevada
+   {const cx=-126,cz=16;for(let y=G;y<=G+12;y++)for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++)P2(cx+dx,y,cz+dz,CBL.conc);
+    for(let y=G+13;y<=G+20;y++){const r=y>=G+19?(y===G+20?1.6:3.2):4.6;for(let dx=-5;dx<=5;dx++)for(let dz=-5;dz<=5;dz++){const d=Math.hypot(dx,dz);if(d<=r)P2(cx+dx,y,cz+dz,y===G+16||y===G+17?30:y>=G+19?CBL.conc:28);}}}
+   // ETA: floculadores, decantadores e filtros (água limpa)
+   for(let x=-146;x<=-132;x++)for(let z=6;z<=26;z++){const wall=x===-146||x===-132||z===6||z===26||z===13||z===20||(z>20&&(x===-141||x===-137));
+     for(let y=G-3;y<=G;y++)P2(x,y,z,wall?CBL.conc:(y===G?0:(z>20&&y===G-3?4:WATER)));}
+   for(let x=-146;x<=-132;x+=7)for(let z=6;z<=26;z+=20)FU(ID,x,G+1,z,'poste',z>10?2:0);
+   // ETE: tanque de aeração (lodos ativados) e decantadores circulares
+   for(let x=-148;x<=-138;x++)for(let z=-28;z<=-8;z++){const wall=x===-148||x===-138||z===-28||z===-8||z===-18;for(let y=G-3;y<=G;y++)P2(x,y,z,wall?CBL.conc:(y===G?0:CBL.esgoto));}
+   for(const [cx,cz] of [[-126,-18],[-108,-18]]){for(let dx=-8;dx<=8;dx++)for(let dz=-8;dz<=8;dz++){const d=Math.hypot(dx,dz),x=cx+dx,z=cz+dz;if(d>7.6)continue;
+       if(d>6.6){for(let y=G-3;y<=G;y++)P2(x,y,z,CBL.conc);}else{for(let y=G-3;y<=G-1;y++)P2(x,y,z,d<1.2?CBL.conc:(y===G-3?CBL.conc:WATER));P2(x,G,z,d<1.2?CBL.conc:0);}
+       if(dz===0&&dx>=0&&d<=7.6)P2(x,G+1,z,CBL.conc);}
+     P2(cx,G+1,cz,CBL.conc);P2(cx,G+2,cz,CBL.telc);}
+   for(let x=-137;x<=-134;x++)P2(x,G+1,-18,CBL.telc);for(let x=-117;x<=-116;x++)P2(x,G+1,-18,CBL.telc);
+   for(const [x,z] of [[-150+4,-6],[-122,-30],[-96,-28],[-96,28],[-120,30]]){for(let y=0;y<5;y++)P2(x,G+y,z,6);for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)for(let dz=-2;dz<=2;dz++)if(dx*dx+dy*dy*1.4+dz*dz<=5.2&&(dx||dz||dy>=1))P2(x+dx,G+4+dy,z+dz,7);}
+   for(let x=-92;x<=-86;x++)for(let z=-3;z<=3;z++)P2(x,G-1,z,(z===-3||z===3)?CBL.calc:z===0?CBL.fxlo:CBL.asfa);}
   /* ---------- ESTÁDIOS (v2.7): vermelho na beira do lago (sul) e arena azul (norte) ---------- */
   {const P2=(x,y,z,id)=>V.put(x,y,z,id),L=64,W=42,KM=14,FAC=15;
    const stadium=(cx,cz,o)=>{const a=o.a,b=o.b,n=o.n,R0=(a+b)/2;
@@ -821,12 +869,13 @@ function makeCity(){
          for(let y=G;y<=G+k;y++)P2(x,y,z,tun&&y<=G+3?0:y===G+k?(aisle?CBL.conc:o.seat(k,sec)):CBL.conc);
          if(!tun&&!aisle&&k>0&&k<KM&&((x*7+z*13)&15)===0)V.inside.push([x,G+k+1,z]);continue;}
        if(k===FAC){P2(x,G-1,z,CBL.conc);for(let y=G;y<=G+o.facH;y++)P2(x,y,z,tun&&y<=G+3?0:o.fac(y-G,sec));continue;}
-       if(e<=o.roofE+.3){P2(x,G-1,z,CBL.calc);if(((dx*3+dz*5)%11+11)%11===0)walk.push([x,z]);if(!o.leaf&&sec%4===0&&e>o.roofE-.05&&e<=o.roofE&&!tun)for(let y=G;y<o.roofY+G;y++)P2(x,y,z,o.pil);}}
-     if(o.leaf){const LE=o.leafE,span=LE-o.roofIn,hg=t=>G+o.leafLow+Math.round((o.roofY-o.leafLow)*(1-t*t));
+       if(e<=o.roofE+.3){P2(x,G-1,z,CBL.calc);if(((dx*3+dz*5)%11+11)%11===0)walk.push([x,z]);if(o.rings&&e<o.ringE)for(const ry of o.rings)P2(x,G+ry,z,CBL.conc);if(!o.leaf&&sec%4===0&&e>o.roofE-.05&&e<=o.roofE&&!tun)for(let y=G;y<o.roofY+G;y++)P2(x,y,z,o.pil);}}
+     if(o.leaf){const LE=o.leafE,span=LE-o.roofIn,hg=t=>G+o.leafLow+Math.round((o.roofY-o.leafLow)*(1-t*t*t));
        for(let dx=-X;dx<=X;dx++)for(let dz=-Z;dz<=Z;dz++){const e=E(dx,dz);if(e<o.roofIn||e>LE)continue;
-         const f=(Math.atan2(dz/b,dx/a)+Math.PI)/(2*Math.PI)*65,fr=f-Math.floor(f);if(fr<.24)continue;
-         const t=(e-o.roofIn)/span,y=hg(t),y2=hg(Math.min(1,t+1/(span*Math.min(a,b)*e))),yl=Math.min(y,y2+1);
-         for(let yy=yl;yy<=y;yy++)P2(cx+dx,yy,cz+dz,28);
+         const f=(Math.atan2(dz/b,dx/a)+Math.PI)/(2*Math.PI)*65,fr=f-Math.floor(f),t=(e-o.roofIn)/span,edge=Math.min(fr,1-fr),groove=edge<.12;
+         if(t>.82&&edge<.12+(t-.82)*2)continue;
+         const y=hg(t)-(groove&&t>.04?1:0),y2=hg(Math.min(1,t+1/(span*Math.min(a,b)*e))),yl=Math.min(y,y2+1)-1;
+         for(let yy=yl;yy<=y;yy++)P2(cx+dx,yy,cz+dz,t<.035?CBL.conc:groove?CBL.pbra:28);
          if(e<o.roofIn+.03&&fr>.45&&fr<.55&&Math.floor(f)%2===0)FU(ID,cx+dx,y-1,cz+dz,'refletor');}}
      if(!o.leaf)for(let dx=-X;dx<=X;dx++)for(let dz=-Z;dz<=Z;dz++){const e=E(dx,dz);if(e<o.roofIn||e>o.roofE)continue;const sec=SEC(dx,dz),r=o.roof(e,sec);
        if(r)P2(cx+dx,G+o.roofY+(r[1]||0),cz+dz,r[0]);if(e<o.roofIn+.025&&sec%4===2&&((dx+dz)&1)===0)FU(ID,cx+dx,G+o.roofY-1,cz+dz,'refletor');}
@@ -834,16 +883,16 @@ function makeCity(){
      const px=cx+Math.round(a*o.placE),pk=Math.floor((E(px-cx,0)-1)*R0);for(let r=0;r<2;r++)for(let k=0;k<4;k++){P2(px,G+pk+3-r,cz-2+k,CBL['pl'+(r*4+k)]);P2(px,G+pk+1,cz-2+k,CBL.conc);}
      for(const s of [-1,1])for(let x=cx-8;x<=cx+8;x+=8)FU(ID,x,G,cz+s*(W/2+2),'banco',s<0?0:2);};
    // estádio vermelho, na beira do lago
-   stadium(0,150,{a:46,b:32,n:2,facH:15,roofIn:1.12,roofE:1.62,roofY:20,leaf:1,leafE:1.8,leafLow:8,placE:1.3,pil:CBL.pbra,
-     seat:(k,s)=>k%6===5?28:29,fac:(h,s)=>(h===3||h===4)?29:CBL.conc,roof:()=>null});
+   stadium(0,150,{a:46,b:32,n:2,facH:15,roofIn:1.08,roofE:1.62,roofY:21,leaf:1,leafE:1.74,leafLow:1,placE:1.3,pil:CBL.pbra,
+     seat:(k,s)=>k%6===5?28:29,fac:(h,s)=>h%4===0?CBL.conc:29,roof:()=>null});
    for(let z=86;z<98;z++)for(let x=-3;x<=3;x++)P2(x,G-1,z,Math.abs(x)===3?CBL.calc:x===0?CBL.fxns:CBL.asfa);
    for(let z=88;z<=215;z++){const sh=-81+Math.round(Math.sin(z*.11)*2.5+Math.sin(z*.037)*3);
      for(let x=-160;x<=sh+4;x++){if(x<sh-1){P2(x,G-1,z,0);for(let y=G-4;y<=G-2;y++)P2(x,y,z,WATER);P2(x,G-5,z,4);}else if(x<sh+1)P2(x,G-1,z,4);else P2(x,G-1,z,CBL.pedp);}
      if(z%4===0)walk.push([sh+2,z]);if(z%12===2)FU(ID,sh+3,G,z,'poste',3);if(z%12===8)FU(ID,sh+3,G,z,'banco',3);}
    // arena azul, ao norte
-   stadium(0,-130,{a:36,b:25,n:5,facH:19,roofIn:1.2,roofE:1.52,roofY:19,placE:1.3,pil:CBL.conc,
-     seat:(k,s)=>s%12===6?CBL.asfa:(k%7===6?28:30),fac:(h,s)=>s%4===0?CBL.conc:(h===5||h===19)?CBL.pbra:h===10?CBL.asfa:CBL.vpre,
-     roof:(e,s)=>[e<1.24?28:CBL.telc,0]});
+   stadium(0,-130,{a:36,b:25,n:5,facH:19,roofIn:1.03,roofE:1.6,roofY:20,placE:1.3,pil:CBL.conc,rings:[4,8],ringE:1.6,
+     seat:(k,s)=>s%12===6?CBL.asfa:(k%7===6?28:30),fac:(h,s)=>h>=10?(h===10||h===19?CBL.conc:CBL.vpre):(h%4===0?CBL.conc:(s%2?CBL.vpre:CBL.conc)),
+     roof:(e,s)=>[e<1.1?30:28,0]});
    {const a=36,b=25,R0=30.5,E=(dx,dz)=>Math.pow(Math.pow(Math.abs(dx)/a,5)+Math.pow(Math.abs(dz)/b,5),.2);   // letreiro GRÊMIO nas duas fachadas compridas
     if(CBL.sg0)for(const sd of [1,-1])for(let c=0;c<12;c++){const dx=sd>0?c-6:5-c;let dz=0;for(let q=0;q<=45;q++)if(Math.floor((E(dx,q)-1)*R0)===15)dz=q;
       for(let r=0;r<3;r++)P2(dx,G+16-r,-130+sd*dz,CBL['sg'+(r*12+c)]);}}
@@ -958,8 +1007,8 @@ const A={pos:gl.getAttribLocation(pMain,'aPos'),light:gl.getAttribLocation(pMain
   {const asf=[];for(let i=0;i<256;i++){const j=((54>>4)*16+(i>>4))*256*4+((54%16)*16+(i&15))*4;asf.push([AT[j],AT[j+1],AT[j+2],255]);}
    put(147,gen((x,y)=>(y===7||y===8)?[236,236,230,255]:asf[y*16+x]));}
   put(148,gen((x,y)=>(x%4===0||y%4===0)?[206,210,216,255]:[0,0,0,0]));
-  try{const c=document.createElement('canvas');c.width=128;c.height=32;const g=c.getContext('2d');g.fillStyle='#e8501c';g.fillRect(0,0,128,32);g.fillStyle='#c4161c';g.fillRect(0,0,128,4);g.fillRect(0,28,128,4);
-    g.fillStyle='#ffffff';g.font='bold 22px Arial, Helvetica, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('ATACADÃO',64,18,122);const d=g.getImageData(0,0,128,32).data;
+  try{const c=document.createElement('canvas');c.width=128;c.height=32;const g=c.getContext('2d');g.fillStyle='#f6f6f2';g.fillRect(0,0,128,32);g.fillStyle='#e8501c';g.fillRect(0,0,128,2);g.fillRect(0,30,128,2);
+    g.fillStyle='#1d7a4c';g.font='bold 22px Arial, Helvetica, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('ATACADÃO',64,18,122);const d=g.getImageData(0,0,128,32).data;
     for(let r=0;r<2;r++)for(let k=0;k<8;k++){const a=[];for(let y=0;y<16;y++)for(let x=0;x<16;x++){const i=((r*16+y)*128+k*16+x)*4;a.push([d[i],d[i+1],d[i+2],255]);}put(130+r*8+k,a);}}catch(e){}
 })();
 (function(){ // texturas dos estádios (v2.7)
@@ -980,13 +1029,20 @@ const A={pos:gl.getAttribLocation(pMain,'aPos'),light:gl.getAttribLocation(pMain
     g.strokeText('GRÊMIO',96,27,184);g.fillText('GRÊMIO',96,27,184);const d=g.getImageData(0,0,192,48).data;
     for(let r=0;r<3;r++)for(let k=0;k<12;k++){const a=[];for(let y=0;y<16;y++)for(let x=0;x<16;x++){const i=((r*16+y)*192+k*16+x)*4;a.push([d[i],d[i+1],d[i+2]]);}put(161+r*12+k,a);}}catch(e){}
 })();
+(function(){ // v2.9: esgoto e letreiro DAE
+  const put=(t,a)=>{const tx=(t%16)*16,ty=(t>>4)*16;for(let y=0;y<16;y++)for(let x=0;x<16;x++){const c=a[y*16+x],i=((ty+y)*256+tx+x)*4;AT[i]=c[0];AT[i+1]=c[1];AT[i+2]=c[2];AT[i+3]=255;}};
+  {const R=mulberry(808),a=[];for(let y=0;y<16;y++)for(let x=0;x<16;x++){const k=.9+R()*.2+(((x+y*3)%11)<2?.15:0);a.push([104*k,92*k,52*k]);}put(197,a);}
+  try{const c=document.createElement('canvas');c.width=64;c.height=32;const g=c.getContext('2d');g.fillStyle='#0b5fa8';g.fillRect(0,0,64,32);g.fillStyle='#fff';g.fillRect(0,0,64,2);g.fillRect(0,30,64,2);
+    g.textAlign='center';g.textBaseline='middle';g.font='bold 17px Arial, sans-serif';g.fillText('DAE',32,12);g.font='bold 6px Arial, sans-serif';g.fillText('ÁGUA E ESGOTOS',32,25,60);
+    const d=g.getImageData(0,0,64,32).data;for(let r=0;r<2;r++)for(let k=0;k<4;k++){const a=[];for(let y=0;y<16;y++)for(let x=0;x<16;x++){const i=((r*16+y)*64+k*16+x)*4;a.push([d[i],d[i+1],d[i+2]]);}put(198+r*4+k,a);}}catch(e){}
+})();
 /* atlas em alta: cada tile 16x16 vira 32x32 com relevo (luz rasante) e grão fino */
 const AT2=new Uint8ClampedArray(512*512*4);
 (function(){const R=mulberry(2468),EMB=new Float32Array(256).fill(.85);
   for(const t of [3,9,10,12,14,15,16,17,18,31,39,49,50,53,56,57,80,81,85])EMB[t]=1.25;     // pedra, tijolo, pisos, telhas: relevo forte
   for(const t of [0,1,2,4,6,7,13,40,41,42,43,71,102,54,55,84,86,100])EMB[t]=1.0;
   for(const t of [5,11,19,20,26,30,44,45,46,47,58,63,64,66,67,72,74,76,82,103,104,105,106,107])EMB[t]=.35;   // lisos, telas, vidro, luz
-  for(let t=88;t<100;t++)EMB[t]=.2;for(let t=161;t<197;t++)EMB[t]=.2;EMB[160]=.6;for(let t=150;t<160;t++)EMB[t]=.25;for(let t=130;t<146;t++)EMB[t]=.2;EMB[148]=.3;EMB[146]=.5;
+  for(let t=88;t<100;t++)EMB[t]=.2;for(let t=198;t<206;t++)EMB[t]=.2;EMB[197]=.6;for(let t=161;t<197;t++)EMB[t]=.2;EMB[160]=.6;for(let t=150;t<160;t++)EMB[t]=.25;for(let t=130;t<146;t++)EMB[t]=.2;EMB[148]=.3;EMB[146]=.5;
   for(const t of [103,104,105,106,109,110,111,112,114,115,117,118,122,123,124])EMB[t]=.25;
   for(const t of [51,52,77,78,79])EMB[t]=.6;
   const L=new Float32Array(256);
@@ -1197,12 +1253,19 @@ function spawn(){
 }
 function newWorld(seed){structOn=true;mobs.length=0;tnts.length=0;inv.clear();hotS=[SWORD,BOW,PISTOL,BAZ,0,0,0,0,0];if(mode==='s')hotbar=hotS;mobKills=0;dragons.length=0;shots.length=0;kills=0;hp=20;spawnT=8;drawHP();for(const c of chunks.values())freeChunk(c);chunks.clear();edits.clear();initNoise(seed);dayT=.08;P.fly=false;P.yaw=0;P.pitch=-.15;spawn();saveDirty=true;save();drawHotbar();}
 function save(){if(!saveDirty)return;saveDirty=false;try{const e={};for(const [k,m] of edits){const a=[];for(const [i,id] of m)a.push(i,id);e[k]=a;}
-  localStorage.setItem(SAVE_KEY,JSON.stringify({seed:SEED,p:[P.x,P.y,P.z,P.yaw,P.pitch,P.fly?1:0],t:dayT,hot:hotC,hs:hotS,m:mode,inv:[...inv],g:GFX,mk:mobKills,v:11,st:structOn?1:0,sel,rd:RD,k:kills,dr:dragonsOn?1:0,e}));}catch(err){}}
+  localStorage.setItem(SAVE_KEY,JSON.stringify({seed:SEED,p:[P.x,P.y,P.z,P.yaw,P.pitch,P.fly?1:0],t:dayT,hot:hotC,hs:hotS,m:mode,inv:[...inv],g:GFX,mk:mobKills,v:12,c3:cam3?1:0,st:structOn?1:0,sel,rd:RD,k:kills,dr:dragonsOn?1:0,e}));}catch(err){}}
 function load(){try{const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(!s||typeof s.seed!=='number')return false;
   initNoise(s.seed);for(const k in s.e){const m=new Map(),a=s.e[k];for(let i=0;i<a.length;i+=2)m.set(a[i],a[i+1]);edits.set(+k,m);}
-  [P.x,P.y,P.z,P.yaw,P.pitch]=s.p;P.fly=!!s.p[5];dayT=s.t||.08;if(Array.isArray(s.hot)&&s.hot.length===9)hotC=s.hot.map(v=>validId(v)?v:1);if(Array.isArray(s.hs)&&s.hs.length===9)hotS=s.hs.map(v=>validId(v)?v:0);mode=s.m==='s'?'s':'c';hotbar=mode==='s'?hotS:hotC;inv.clear();if(Array.isArray(s.inv))for(const [k,n] of s.inv)if(validId(k)&&n>0)inv.set(k,n);if(typeof s.g==='number')GFX=clamp(s.g|0,0,2);mobKills=s.mk|0;isNewVer=s.v!==11;if(s.v<5){GFX=2;if(RD<6)RD=6;}structOn=s.st===1;if(mode==='s')P.fly=false;kills=s.k|0;dragonsOn=s.dr!==0;sel=s.sel|0;if(s.rd)RD=clamp(s.rd|0,3,10);
+  [P.x,P.y,P.z,P.yaw,P.pitch]=s.p;P.fly=!!s.p[5];dayT=s.t||.08;if(Array.isArray(s.hot)&&s.hot.length===9)hotC=s.hot.map(v=>validId(v)?v:1);if(Array.isArray(s.hs)&&s.hs.length===9)hotS=s.hs.map(v=>validId(v)?v:0);mode=s.m==='s'?'s':'c';hotbar=mode==='s'?hotS:hotC;inv.clear();if(Array.isArray(s.inv))for(const [k,n] of s.inv)if(validId(k)&&n>0)inv.set(k,n);if(typeof s.g==='number')GFX=clamp(s.g|0,0,2);mobKills=s.mk|0;isNewVer=s.v!==12;cam3=!!s.c3;if(s.v<5){GFX=2;if(RD<6)RD=6;}structOn=s.st===1;if(mode==='s')P.fly=false;kills=s.k|0;dragonsOn=s.dr!==0;sel=s.sel|0;if(s.rd)RD=clamp(s.rd|0,3,10);
   ensureChunk(Math.floor(P.x)>>4,Math.floor(P.z)>>4);if(!isFinite(P.y)||collide())spawn();return true;}catch(err){return false;}}
 
+/* ================= personagem do jogador e câmera em 3ª pessoa ================= */
+let cam3=false;
+const PLOOK={kid:false,old:false,fem:false,sc:1,skin:[.86,.64,.48],hair:[.16,.1,.07],eye:[.3,.18,.08],shirt:[.96,.96,.96],c2:[.9,.22,.2],jk:[.16,.32,.62],
+  pants:[.2,.28,.48],shoes:[.96,.96,.96],sole:[.85,.2,.2],top:'jacket',bottom:'pants',style:0,hat:'cap',hc:[.86,.18,.16],glasses:null,beard:null,bag:'mochila',bagc:[.22,.24,.28],
+  watch:true,earrings:false,necklace:false,cane:false,balloon:null,bp:3.3,belt:[.1,.12,.22]};
+const PLM={type:'v',look:PLOOK,x:0,y:0,z:0,yaw:0,t:0,walk:0,hurt:0,dead:false,greetT:0,h:1.8,look2:0};
+function toggleCam(){cam3=!cam3;saveDirty=true;hint(cam3?'Câmera em 3ª pessoa':'Câmera em 1ª pessoa',1400);}
 /* ================= física de blocos: água corrente, areia, objetos sem apoio ================= */
 const FL=new Map(),SQ=new Set(),N4=[[1,0],[-1,0],[0,1],[0,-1]];let simT=0,seedInit=false,seedPend=[];
 const skey=(x,y,z)=>x+','+y+','+z,freeW=b=>!b||PLANT[b],loadedXZ=(x,z)=>chunks.has(key(x>>4,z>>4));
@@ -1373,7 +1436,7 @@ function boxBegin(m,dayCol,fog,fr){gl.useProgram(pBox);gl.bindBuffer(gl.ARRAY_BU
 function boxEnd(){gl.disableVertexAttribArray(A.bp);gl.disableVertexAttribArray(A.bn);}
 const BONE=[.92,.9,.8],EYEC=[1,.86,.15];
 function drawEntities(ex,ey,ez,dayCol,fog,fr){
-  if(!dragons.length&&!shots.length&&!mobs.length&&!tnts.length&&!tracers.length)return;boxBegin(mvp,dayCol,fog,fr);drawMobs(ex,ey,ez);
+  if(!dragons.length&&!shots.length&&!mobs.length&&!tnts.length&&!tracers.length&&!(cam3&&played))return;boxBegin(mvp,dayCol,fog,fr);drawMobs(ex,ey,ez);
   for(const d of dragons){const w=d.flash>0?[1,1,1]:null,c1=w||d.col[0],c2=w||d.col[1],c3=w||d.col[2];
     let b=mmul(mT(d.x-ex,d.y-ey,d.z-ez),mRY(d.yaw));b=mmul(b,mRZ(d.bank+(d.dying?d.dt*4:0)));if(d.dying)b=mmul(b,mRX(Math.min(d.dt*.6,1.1)));
     const fl=Math.sin(d.t*(d.dying?11:5.2))*.55,bob=Math.sin(d.t*5.2+1.4)*.12;
@@ -1501,7 +1564,7 @@ function updWorld(dt){wCool-=dt;flashT-=dt;simTick(dt);
   for(let i=tnts.length-1;i>=0;i--){const t=tnts[i];t.t-=dt;if(Math.random()<.4)puff(t.x+.5,t.y+1.1,t.z+.5,1,.2,.6,SMOKE,.6,.12,0,-2);if(t.t<=0){tnts.splice(i,1);explode(t.x+.5,t.y+.5,t.z+.5,3.9,true);}}
   updMobs(dt);}
 function drawMobs(ex,ey,ez){
-  for(const m of mobs){const hr=m.hurt>0,C=c=>hr?[1,.4,.35]:c;let b=mmul(mT(m.x-ex,m.y-ey,m.z-ez),mRY(m.yaw));if(m.dead)b=mmul(b,mRZ(Math.min(m.dt*3.2,1.57)));
+  for(const m of (cam3&&played&&state==='play'?mobs.concat([PLM]):mobs)){const hr=m.hurt>0,C=c=>hr?[1,.4,.35]:c;let b=mmul(mT(m.x-ex,m.y-ey,m.z-ez),mRY(m.yaw));if(m.dead)b=mmul(b,mRZ(Math.min(m.dt*3.2,1.57)));
     const sw=Math.sin(m.walk)*.6;
     if(m.type==='z'){const sk=C([.36,.56,.32]),sc=C([.2,.5,.56]),pn=C([.24,.26,.5]);
       for(const sd of [-1,1]){bx(mmul(b,mmul(mT(sd*.13,.75,0),mRX(sd*sw))),0,-.375,0,.24,.75,.24,pn);bx(mmul(b,mmul(mT(sd*.37,1.42,0),mRX(-1.45+Math.sin(m.t*2+sd)*.1))),0,-.32,0,.2,.7,.2,sk);}
@@ -1623,12 +1686,13 @@ function tryLock(){if(isTouch||dragMode)return;try{const p=canvas.requestPointer
 function lockFail(){if(everLocked){if(state==='play'&&!invOpen&&!locked)pause();}else if(!dragMode){dragMode=true;document.body.classList.add('drag');hint('Arraste o mouse para olhar · clique: quebrar · botão direito: colocar',6000);}}
 document.addEventListener('pointerlockerror',lockFail);
 document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===canvas;if(locked)everLocked=true;else{held[0]=held[2]=0;if(state==='play'&&!invOpen&&!dragMode&&!isTouch)pause();}});
-let played=false;function play(){playT=performance.now();if(isNewVer){isNewVer=false;setTimeout(()=>hint('Metros Quadrados 2.8: Beira-Rio com a cobertura de folhas, Arena do Grêmio com o nome na fachada e o Atacadão laranja — use os botões do menu.',9000),600);}played=true;document.body.classList.remove('menu');initAudio();if(AC&&AC.state==='suspended')AC.resume();state='play';$('menu').classList.remove('on');for(const k in keys)keys[k]=false;tryLock();}
+let played=false;function play(){playT=performance.now();if(isNewVer){isNewVer=false;setTimeout(()=>hint('Metros Quadrados 2.9: agora dá para ver o seu personagem — aperte V (ou o botão ◎) para trocar entre 1ª e 3ª pessoa. Visite também o DAE, a oeste da cidade.',9000),600);}played=true;document.body.classList.remove('menu');initAudio();if(AC&&AC.state==='suspended')AC.resume();state='play';$('menu').classList.remove('on');for(const k in keys)keys[k]=false;tryLock();}
 function pause(){if(state!=='play')return;state='menu';document.body.classList.add('menu');if(invOpen)toggleInv(false,true);$('menu').classList.add('on');$('bNew').textContent='Novo mundo';newArm=false;saveDirty=true;save();if(document.pointerLockElement)document.exitPointerLock();}
 function toggleInv(on,noLock){invOpen=on;$('inv').classList.toggle('on',on);if(on){buildInv();if(document.pointerLockElement)document.exitPointerLock();for(const k in keys)keys[k]=false;}else if(!noLock&&state==='play')tryLock();}
 $('bPlay').addEventListener('click',play);
 $('bCity').addEventListener('click',()=>{structOn=true;P.fly=false;spawn();play();});
 const goTo=(x,z,yaw)=>{structOn=true;P.fly=false;spawn();P.x=x;P.z=z;P.y=CITY_H+.01;P.yaw=yaw;P.pitch=0;fallY=P.y;ensureChunk(Math.floor(x)>>4,Math.floor(z)>>4);play();};
+$('bDae').addEventListener('click',()=>goTo(-90.5,.5,Math.PI/2));
 $('bEst1').addEventListener('click',()=>goTo(.5,103.5,Math.PI));$('bEst2').addEventListener('click',()=>goTo(.5,-91.5,0));
 $('bAtac').addEventListener('click',()=>{structOn=true;P.fly=false;spawn();P.x=100.5;P.z=.5;P.y=CITY_H+.01;P.yaw=-Math.PI/2;fallY=P.y;ensureChunk(6,0);play();});
 let newArm=false;$('bNew').addEventListener('click',()=>{if(!newArm){newArm=true;$('bNew').textContent='Apagar este mundo e criar outro?';return;}newArm=false;$('bNew').textContent='Novo mundo';newWorld((Math.random()*2147483647)|0);play();});
@@ -1638,8 +1702,8 @@ $('bDrag').addEventListener('click',()=>{dragonsOn=!dragonsOn;dragLbl();saveDirt
 $('rDist').addEventListener('input',e=>{RD=+e.target.value;$('rVal').textContent=RD;buildRings();saveDirty=true;});
 $('inv').addEventListener('mousedown',e=>{if(e.target===$('inv'))toggleInv(false);});
 $('keys').innerHTML=isTouch?
- '<b>Lado esquerdo</b> — arraste para andar<br><b>Móveis</b> — escolha no ☰ e toque em ▣; eles viram de frente para você<br><b>Lado direito</b> — arraste para olhar<br><b>Toque</b> — quebrar / atirar &nbsp; <b>Segurar</b> — minerar ou tiro contínuo<br><b>▣</b> colocar bloco, dormir na cama, acender TNT<br><b>▲ ▼</b> pular / subir e descer · <b>✈</b> voar<br><b>☰</b> inventário, armas e fabricação · <b>II</b> pausar':
- '<b>W A S D</b> — andar &nbsp; <b>Espaço</b> — pular / nadar &nbsp; <b>Shift</b> — correr<br><b>Clique esquerdo</b> — quebrar / atacar / atirar (segure)<br><b>Clique direito</b> — colocar, dormir na cama, acender TNT<br><b>Botão do meio</b> — copiar bloco &nbsp; <b>1–9</b> / <b>rolagem</b> — trocar item<br><b>E</b> — inventário: móveis por cômodo, blocos e armas<br><b>F</b> — voar no criativo (Espaço sobe, Shift desce)<br><b>Esc</b> ou <b>P</b> — pausar (o mundo é salvo sozinho)';
+ '<b>Lado esquerdo</b> — arraste para andar<br><b>◎</b> — câmera em 1ª ou 3ª pessoa<br><b>Móveis</b> — escolha no ☰ e toque em ▣; eles viram de frente para você<br><b>Lado direito</b> — arraste para olhar<br><b>Toque</b> — quebrar / atirar &nbsp; <b>Segurar</b> — minerar ou tiro contínuo<br><b>▣</b> colocar bloco, dormir na cama, acender TNT<br><b>▲ ▼</b> pular / subir e descer · <b>✈</b> voar<br><b>☰</b> inventário, armas e fabricação · <b>II</b> pausar':
+ '<b>W A S D</b> — andar &nbsp; <b>Espaço</b> — pular / nadar &nbsp; <b>Shift</b> — correr<br><b>Clique esquerdo</b> — quebrar / atacar / atirar (segure)<br><b>Clique direito</b> — colocar, dormir na cama, acender TNT<br><b>Botão do meio</b> — copiar bloco &nbsp; <b>1–9</b> / <b>rolagem</b> — trocar item<br><b>E</b> — inventário: móveis por cômodo, blocos e armas<br><b>V</b> — câmera em 1ª ou 3ª pessoa<br><b>F</b> — voar no criativo (Espaço sobe, Shift desce)<br><b>Esc</b> ou <b>P</b> — pausar (o mundo é salvo sozinho)';
 
 window.addEventListener('keydown',e=>{
   if(e.code==='Tab'||e.code==='Space'||e.code.startsWith('Arrow'))e.preventDefault();
@@ -1648,7 +1712,7 @@ window.addEventListener('keydown',e=>{
   if(e.code==='KeyE'){toggleInv(!invOpen);return;}
   if(invOpen)return;
   keys[e.code]=true;
-  if(e.code==='KeyF'&&!e.repeat)toggleFly();
+  if(e.code==='KeyF'&&!e.repeat)toggleFly();if(e.code==='KeyV'&&!e.repeat)toggleCam();
   if(/^Digit[1-9]$/.test(e.code)){sel=+e.code[5]-1;drawHotbar();}
 });
 window.addEventListener('keyup',e=>{keys[e.code]=false;});
@@ -1677,7 +1741,7 @@ canvas.addEventListener('touchend',tEnd,{passive:false});canvas.addEventListener
 function tbtn(id,down,up){const b=$(id),d=e=>{e.preventDefault();e.stopPropagation();initAudio();if(state==='play')down();},u=e=>{e.preventDefault();if(up)up();};
   b.addEventListener('touchstart',d,{passive:false});b.addEventListener('touchend',u,{passive:false});b.addEventListener('touchcancel',u,{passive:false});b.addEventListener('mousedown',d);b.addEventListener('mouseup',u);}
 tbtn('tJump',()=>keys.jump=true,()=>keys.jump=false);tbtn('tDown',()=>keys.down=true,()=>keys.down=false);
-tbtn('tPlace',doPlace);tbtn('tPause',pause);tbtn('tInv',()=>toggleInv(!invOpen));tbtn('tFly',toggleFly);
+tbtn('tPlace',doPlace);tbtn('tCam',toggleCam);tbtn('tPause',pause);tbtn('tInv',()=>toggleInv(!invOpen));tbtn('tFly',toggleFly);
 if(isTouch)document.body.classList.add('touch');
 document.addEventListener('visibilitychange',()=>{if(document.hidden){saveDirty=true;save();}});
 setInterval(save,8000);
@@ -1708,8 +1772,9 @@ let target=null;
 function render(){
   resize();const W=canvas.width,Hh=canvas.height;gl.viewport(0,0,W,Hh);
   const yw=P.yaw+(Math.random()-.5)*shake*.05,pt=P.pitch+(Math.random()-.5)*shake*.05;
-  const ex=P.x,ey=P.y+EYE+(P.onGround&&!P.fly?Math.sin(walkT*2)*.028:0),ez=P.z,sy=Math.sin(yw),cy=Math.cos(yw),sp=Math.sin(pt),cp=Math.cos(pt);
+  let ex=P.x,ey=P.y+EYE+(P.onGround&&!P.fly?Math.sin(walkT*2)*.028:0),ez=P.z,sy=Math.sin(yw),cy=Math.cos(yw),sp=Math.sin(pt),cp=Math.cos(pt);
   const f=[-sy*cp,sp,-cy*cp],r=[cy,0,-sy],u=[sy*sp,cp,cy*sp];
+  if(cam3&&played){PLM.x=P.x;PLM.y=P.y;PLM.z=P.z;PLM.yaw=P.yaw+Math.PI;PLM.walk=walkT*1.6;PLM.t=performance.now()/1000;PLM.hurt=hurtA>.5?.1:0;let dd=4.4;for(let s=.4;s<=4.4;s+=.2){if(solidAt(Math.floor(ex-f[0]*s+r[0]*.6),Math.floor(ey-f[1]*s),Math.floor(ez-f[2]*s+r[2]*.6))){dd=Math.max(.4,s-.4);break;}}ex+=-f[0]*dd+r[0]*.6*dd/4.4;ey+=-f[1]*dd+.25;ez+=-f[2]*dd+r[2]*.6*dd/4.4;}
   const fov=(70+fovX)*Math.PI/180,th=Math.tan(fov/2),asp=W/Hh,near=.08,far=(RD+2)*16*1.5,pf=1/th;
   const a=pf/asp,b=pf,c=(far+near)/(near-far),d=2*far*near/(near-far);
   // P * V (V sem translação; posições já relativas à câmera)
@@ -1764,9 +1829,9 @@ function render(){
   for(const ch of vis)if(ch.wcount){gl.uniform3f(U.m.uOff,ch.cx*16-ex,-ey,ch.cz*16-ez);drawMesh(ch.wvbo,ch.wcount);}
   gl.depthMask(true);gl.disable(gl.BLEND);
   // bloco na mão
-  if(played&&hotbar[sel]===BAZ){mainAttr(false);drawBazooka([a,0,0,0,0,b,0,0,0,0,c,-1,0,0,d,0],asp,dayCol);}
-  else if(played&&hotbar[sel]>=ITEM0){mainAttr(false);drawWeapon([a,0,0,0,0,b,0,0,0,0,c,-1,0,0,d,0],asp,dayCol,hotbar[sel]);}
-  else if(played&&hotbar[sel]){if(hotbar[sel]!==heldId)buildHeld(hotbar[sel]);
+  if(played&&!cam3&&hotbar[sel]===BAZ){mainAttr(false);drawBazooka([a,0,0,0,0,b,0,0,0,0,c,-1,0,0,d,0],asp,dayCol);}
+  else if(played&&!cam3&&hotbar[sel]>=ITEM0){mainAttr(false);drawWeapon([a,0,0,0,0,b,0,0,0,0,c,-1,0,0,d,0],asp,dayCol,hotbar[sel]);}
+  else if(played&&!cam3&&hotbar[sel]){if(hotbar[sel]!==heldId)buildHeld(hotbar[sel]);
     const sw=swing*swing,pm=[a,0,0,0,0,b,0,0,0,0,c,-1,0,0,d,0];let m=mmul(pm,mT(Math.min(1.05*asp-.6,1.35),-.6-Math.sin(swing*Math.PI)*.2+Math.sin(walkT)*.018,-1.5));
     m=mmul(m,mRX(-sw*.9+.12));m=mmul(m,mRY(.72));m=mmul(m,mSc(.4));m=mmul(m,mT(-.5,-.5,-.5));
     gl.clear(gl.DEPTH_BUFFER_BIT);gl.enable(gl.CULL_FACE);if(PLANT[heldId])gl.disable(gl.CULL_FACE);gl.uniformMatrix4fv(U.m.uMVP,false,m);gl.uniform3f(U.m.uOff,0,0,0);gl.uniform3f(U.m.uCam,0,0,0);gl.uniform1f(U.m.uAlpha,1);gl.uniform2f(U.m.uFogR,1e4,2e4);
@@ -1802,7 +1867,7 @@ function frame(now){
 if(!load()){initNoise((Math.random()*2147483647)|0);spawn();}
 $('rDist').value=RD;$('rVal').textContent=RD;
 buildRings();setMode(mode);setGfx(GFX);buildInv();dragLbl();drawHP();
-window.__ic=iconCanvas;window.__game={saveNow(){saveDirty=true;save();},FD,FDK,CBL,BL,spawn,meshChunk,makeCity,nearStruct,getStruct,mobs,tnts,shots,addMob,useItem,setMode,setGfx,give,inv,setBlock,SH,PP,get mode(){return mode;},get mobKills(){return mobKills;},get dayT(){return dayT;},set dayT(v){dayT=v;},get hotbar(){return hotbar;},drawHotbar,toggleInv,P,chunks,play,getBlock,raycast,doBreak,doPlace,dragons,shots,fire,explode,headPos,get sel(){return sel;},set sel(v){sel=v;drawHotbar();},get kills(){return kills;},get hp(){return hp;}};
+window.__ic=iconCanvas;window.__game={toggleCam,get cam3(){return cam3;},saveNow(){saveDirty=true;save();},FD,FDK,CBL,BL,spawn,meshChunk,makeCity,nearStruct,getStruct,mobs,tnts,shots,addMob,useItem,setMode,setGfx,give,inv,setBlock,SH,PP,get mode(){return mode;},get mobKills(){return mobKills;},get dayT(){return dayT;},set dayT(v){dayT=v;},get hotbar(){return hotbar;},drawHotbar,toggleInv,P,chunks,play,getBlock,raycast,doBreak,doPlace,dragons,shots,fire,explode,headPos,get sel(){return sel;},set sel(v){sel=v;drawHotbar();},get kills(){return kills;},get hp(){return hp;}};
 requestAnimationFrame(frame);
 </script>
 </body>
