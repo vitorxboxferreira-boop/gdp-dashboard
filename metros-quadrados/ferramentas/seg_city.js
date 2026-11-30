@@ -61,7 +61,7 @@ function makeCity(){
   /* ---------- prédio de 5 andares (quadra 34x34, frente em +z) ---------- */
   function building(T){
     const NF=5;FILL(T,0,G-1,0,33,G-1,33,1);FILL(T,0,G-1,28,33,G-1,33,CBL.calc);FILL(T,16,G-1,27,18,G-1,33,CBL.calc);
-    for(const x of [2,6,10,23,27])FU(T,x,G,29,['carrob','carrop','carroa','carrov','carrob'][x%5],0);
+    for(const x of [2,6,10,23,27])FU(T,x,G,29,['gol','lancer','fusca','picape','bugatti'][x%5],0);
     for(const [x,z] of [[4,3],[12,4],[21,4],[29,3]])tree(T,x,z,5);
     for(let f=0;f<NF;f++){const y0=G+4*f;
       FILL(T,3,y0-1,8,31,y0-1,27,CBL.conc);FILL(T,15,y0-1,9,19,y0-1,26,CBL.piso);
@@ -95,7 +95,7 @@ function makeCity(){
     for(const x of [5,9,24,28])FU(T,x,G,23,'caixa',0);
     for(let x=5;x<=29;x+=6)for(let z=7;z<=25;z+=6)FU(T,x,G+4,z,'lumteto');
     FU(T,13,G,26,'vaso');FU(T,20,G,26,'vaso');FU(T,14,G,28,'lixeira');FU(T,19,G,28,'lixeira');
-    for(const [x,c] of [[2,'carrov'],[6,'carroa'],[10,'carrob'],[22,'carrop'],[26,'carrov'],[30,'carrob']])FU(T,x,G,29,c,0);
+    for(const [x,c] of [[2,'gol'],[6,'fusca'],[10,'picape'],[22,'lancer'],[26,'taxi'],[30,'f40']])FU(T,x,G,29,c,0);
     for(let x=0;x<=33;x++)for(let z=28;z<=33;z++)if(x<14||x>19)P(T,x,G-1,z,CBL.asfa);
   }
   /* ---------- padaria / lanchonete (lote 17x17, frente em +z) ---------- */
@@ -139,10 +139,12 @@ function makeCity(){
     else{if(rx===0||rx===6){id=CBL.calc;if(bz%4===1)walk.push([x,z]);if(bz%12===5&&rx===0)FU(ID,x,G,z,'poste',1);if(bz%12===11&&rx===6)FU(ID,x,G,z,'poste',3);}
       else if(bz<=1||bz>=32)id=CBL.zbns;else if(rx===3)id=CBL.fxns;}
     V.put(x,G-1,z,id);}
-  const CARS=['carrov','carroa','carrob','carrop'];
+  const CARS=['gol','lancer','fusca','picape','taxi','policia','f40','bugatti','gol','fusca','lancer','picape','gol','taxi'],occ=new Set();
+  const CAR=(x,z,k,r)=>{const d=FDK[k],cs=d.cells.filter(c=>!c[1]).map(c=>{const o=RV[r](c[0],c[2]);return(x+o[0])+','+(z+o[1]);});if(cs.some(c=>occ.has(c)))return;cs.forEach(c=>occ.add(c));FU(ID,x,G,z,k,r);};
+  CAR(CX0+2*PER-PER+11,CX0+2*PER+2,'onibus',1);FU(ID,CX0+2*PER-PER+13,G,CX0+2*PER,'ponto',0);
   for(let r=0;r<=4;r++)for(let b=0;b<4;b++){const r0=CX0+r*PER,b0=CX0+CROAD+b*PER;
-    for(let s=4;s<=26;s+=7){if(RND()<.55)FU(ID,b0+s,G,r0+2,CARS[RND()*4|0],1);if(RND()<.55)FU(ID,b0+s+3,G,r0+4,CARS[RND()*4|0],3);
-      if(RND()<.55)FU(ID,r0+1,G,b0+s,CARS[RND()*4|0],0);if(RND()<.55)FU(ID,r0+5,G,b0+s+3,CARS[RND()*4|0],2);}}
+    for(let s=4;s<=26;s+=7){if(RND()<.55)CAR(b0+s,r0+2,CARS[RND()*CARS.length|0],1);if(RND()<.55)CAR(b0+s+3,r0+4,CARS[RND()*CARS.length|0],3);
+      if(RND()<.55)CAR(r0+1,b0+s,CARS[RND()*CARS.length|0],0);if(RND()<.55)CAR(r0+5,b0+s+3,CARS[RND()*CARS.length|0],2);}}
   /* ---------- quadras ---------- */
   const LAY=[['c','c','c','p'],['c','z','m','c'],['c','p','s','c'],['c','c','c','c']];let hv=0;
   for(let j=0;j<4;j++)for(let i=0;i<4;i++){const T0=mkT(null,CX0+CROAD+i*PER,CX0+CROAD+j*PER,0),t=LAY[j][i];
