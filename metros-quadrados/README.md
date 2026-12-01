@@ -1,9 +1,9 @@
-# Metros Quadrados (antigo Terra Cúbica) — v3.2
+# Metros Quadrados (antigo Terra Cúbica) — v3.3
 
 Jogo de blocos em WebGL num único arquivo (`index.html`), agora com uma **cidade pré-determinada e toda mobiliada** no centro do mundo.
 
 - **Jogar no navegador:** abra `index.html` (funciona offline; as fontes estão embutidas).
-- **Android:** instale `MetrosQuadrados-v3.2.apk`.
+- **Android:** instale `MetrosQuadrados-v3.3.apk`.
 
 ## O que tem na cidade
 4×4 quadras com ruas, calçadas, faixas de pedestre, postes e carros estacionados:
